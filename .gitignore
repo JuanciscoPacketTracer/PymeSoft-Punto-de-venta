@@ -1,0 +1,73 @@
+# ============================================================
+# PymeSoftJuan · Archivos que no deben versionarse
+# ============================================================
+
+# --- Compilación (.NET / Visual Studio) ---
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.pdb
+*.cache
+*.tlog
+*.vspscc
+*.vssscc
+*.builds
+*.pidb
+*.svclog
+*.scc
+
+# --- Visual Studio / IDE ---
+.vs/
+.vscode/
+.idea/
+_ReSharper*/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.VC.db
+*.VC.opendb
+Backup*/
+_UpgradeReport_Files/
+UpgradeLog*.XML
+UpgradeLog*.htm
+*.mdf
+*.ldf
+
+# --- Salidas de la aplicación ---
+Respaldos/
+Barcodes/
+rga.xml
+rgc.xml
+
+# --- Respaldos y archivos temporales ---
+*.bak
+*.tmp
+*.temp
+*.log
+~$*
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Pruebas y cobertura ---
+TestResults/
+*.trx
+*.coverage
+*.coveragestats
+
+# --- NuGet ---
+packages/
+*.nupkg
+*.snupkg
+
+# --- Configuración local / secretos ---
+.env
+.env.*
+*.local
+secrets/
+
+# Nota: lib/*.dll SÍ se versiona porque el proyecto depende de esas
+# dependencias y no se restauran automáticamente con NuGet.

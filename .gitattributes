@@ -1,0 +1,16 @@
+* text=auto
+
+*.cs text
+*.csproj text
+*.sln text
+*.resx text
+*.config text
+*.md text
+*.sql text
+*.yml text
+*.yaml text
+
+*.dll binary
+*.png binary
+*.jpg binary
+*.jpeg binary
