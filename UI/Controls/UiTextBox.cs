@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace PymeSoftJuan.UI.Controls
+namespace PymeSoft.UI.Controls
 {
     /// <summary>
     /// Campo de texto con borde redondeado, icono opcional y placeholder.

@@ -8,8 +8,8 @@
     <ProjectGuid>{9FE33D0C-65FC-45B5-A94A-056DC74219EA}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>PymeSoftJuan</RootNamespace>
-    <AssemblyName>PymeSoftJuan</AssemblyName>
+    <RootNamespace>PymeSoft</RootNamespace>
+    <AssemblyName>PymeSoft</AssemblyName>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <TargetFrameworkProfile>Client</TargetFrameworkProfile>
     <FileAlignment>512</FileAlignment>
@@ -193,8 +193,8 @@
     <None Include="Resources\descarga1.jpeg" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Resources\PyMeSoftJuan_Punto_de_Venta.png">
-      <Link>PyMeSoftJuan_Punto_de_Venta.png</Link>
+    <Content Include="Resources\PyMeSoft_Punto_de_Venta.png">
+      <Link>PyMeSoft_Punto_de_Venta.png</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

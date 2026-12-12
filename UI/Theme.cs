@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Drawing;
 
-namespace PymeSoftJuan.UI
+namespace PymeSoft.UI
 {
     /// <summary>
     /// Tokens visuales de PymeSoft. Paleta pastel azul/amarillo, tipografía y medidas.

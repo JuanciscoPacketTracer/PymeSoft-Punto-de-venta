@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PymeSoftJuan", "PymeSoftJuan.csproj", "{9FE33D0C-65FC-45B5-A94A-056DC74219EA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PymeSoft", "PymeSoft.csproj", "{9FE33D0C-65FC-45B5-A94A-056DC74219EA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

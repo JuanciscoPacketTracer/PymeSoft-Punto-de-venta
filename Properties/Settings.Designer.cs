@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace PymeSoftJuan.Properties
+namespace PymeSoft.Properties
 {
 
 

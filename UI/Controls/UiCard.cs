@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace PymeSoftJuan.UI.Controls
+namespace PymeSoft.UI.Controls
 {
     /// <summary>
     /// Panel con esquinas redondeadas y borde suave. Se usa como tarjeta contenedora.

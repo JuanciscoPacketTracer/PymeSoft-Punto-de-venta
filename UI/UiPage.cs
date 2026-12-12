@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
-using PymeSoftJuan.UI.Controls;
+using PymeSoft.UI.Controls;
 
-namespace PymeSoftJuan.UI
+namespace PymeSoft.UI
 {
     /// <summary>
     /// Formulario base con encabezado, botón Volver y área de contenido.

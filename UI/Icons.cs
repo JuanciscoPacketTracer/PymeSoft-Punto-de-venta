@@ -1,4 +1,4 @@
-﻿namespace PymeSoftJuan.UI
+﻿namespace PymeSoft.UI
 {
     /// <summary>
     /// Glifos de Segoe MDL2 Assets. Centralizados para no repetir códigos en los formularios.

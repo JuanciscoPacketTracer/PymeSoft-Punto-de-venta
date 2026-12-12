@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/PyMeSoftJuan_Punto_de_Venta.png" alt="Logo de PymeSoft" width="120">
+  <img src="Resources/PyMeSoft_Punto_de_Venta.png" alt="Logo de PymeSoft" width="120">
 </p>
 
 <h1 align="center">PymeSoft · Punto de venta</h1>
@@ -153,7 +153,7 @@ Se evaluaron alternativas como **Krypton Toolkit**, **ReaLTaiizor**, **Guna/Buni
 ## Estructura del repositorio
 
 ```text
-PymeSoftJuan/
+PymeSoft/
 ├── db/
 │   └── bdpymes.sql              # Esquema + datos de demostración (sin datos reales)
 ├── lib/
@@ -181,8 +181,8 @@ PymeSoftJuan/
 ├── frmRGA.cs / frmRGC.cs        # Reportes de artículos y clientes
 ├── FrmConfig.cs                 # Conexión y acerca de
 ├── rga.rdlc / rga.xsd           # Definición de reporte y dataset
-├── PymeSoftJuan.csproj
-└── PymeSoftJuan.sln
+├── PymeSoft.csproj
+└── PymeSoft.sln
 ```
 
 Las carpetas `bin/` y `obj/` se generan al compilar y están excluidas por `.gitignore`. Las DLL de `lib/` sí se versionan porque el proyecto no las restaura automáticamente.
@@ -200,8 +200,8 @@ Las carpetas `bin/` y `obj/` se generan al compilar y están excluidas por `.git
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <url-del-repositorio> PymeSoftJuan
-cd PymeSoftJuan
+git clone <url-del-repositorio> PymeSoft
+cd PymeSoft
 ```
 
 ### 2. Crear e importar la base de datos
@@ -246,7 +246,7 @@ public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;
 
 **Visual Studio**
 
-1. Abre `PymeSoftJuan.sln`.
+1. Abre `PymeSoft.sln`.
 2. Selecciona `Debug` y `x86`.
 3. Compila con **Build → Build Solution**.
 
@@ -255,7 +255,7 @@ Si Visual Studio ofrece redirigir el proyecto a una versión más reciente de .N
 **Línea de comandos**
 
 ```powershell
-& "C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe" PymeSoftJuan.sln /p:Configuration=Debug /p:Platform=x86
+& "C:\Windows\Microsoft.NET\Framework\v4.0.30319\MSBuild.exe" PymeSoft.sln /p:Configuration=Debug /p:Platform=x86
 ```
 
 La compilación fue verificada con MSBuild 4.0 en la configuración `Debug|x86`.
@@ -263,7 +263,7 @@ La compilación fue verificada con MSBuild 4.0 en la configuración `Debug|x86`.
 ### 5. Ejecutar
 
 ```powershell
-.\bin\Debug\PymeSoftJuan.exe
+.\bin\Debug\PymeSoft.exe
 ```
 
 O presiona **F5** en Visual Studio.
@@ -392,7 +392,7 @@ Cambios realizados al retomar el repositorio:
 
 - Se agregó `.gitignore` y `.gitattributes` para excluir compilados, archivos de Visual Studio, respaldos y temporales.
 - Se agregó este `README.md` con arquitectura, puesta en marcha y roadmap.
-- Se creó `PymeSoftJuan.sln` dentro del proyecto para que el repositorio sea autocontenido.
+- Se creó `PymeSoft.sln` dentro del proyecto para que el repositorio sea autocontenido.
 - Se movieron las dependencias a `lib/` y se corrigieron sus `HintPath` en el `.csproj`.
 - Se corrigió la referencia a `Form1` (inexistente) por `frmAcceso`, que es el formulario real de inicio.
 - Se agregó el logo del ticket como contenido copiado a la salida.

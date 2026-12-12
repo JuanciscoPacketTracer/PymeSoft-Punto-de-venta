@@ -6,9 +6,9 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
-using PymeSoftJuan.UI.Controls;
+using PymeSoft.UI.Controls;
 
-namespace PymeSoftJuan.UI
+namespace PymeSoft.UI
 {
     /// <summary>
     /// Utilidades de composición visual. No guarda estado de la aplicación:
@@ -149,7 +149,7 @@ namespace PymeSoftJuan.UI
             {
                 try
                 {
-                    string path = Path.Combine(Application.StartupPath, "PyMeSoftJuan_Punto_de_Venta.png");
+                    string path = Path.Combine(Application.StartupPath, "PyMeSoft_Punto_de_Venta.png");
                     using (FileStream stream = File.OpenRead(path))
                     using (Image image = Image.FromStream(stream))
                         _logo = new Bitmap(image);

@@ -2,9 +2,9 @@
 using System.Drawing;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
-using PymeSoftJuan.UI;
+using PymeSoft.UI;
 
-namespace PymeSoftJuan
+namespace PymeSoft
 {
     public partial class FrmConfig : UiPage
     {

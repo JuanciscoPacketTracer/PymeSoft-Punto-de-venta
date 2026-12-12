@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
-using PymeSoftJuan.UI;
-using PymeSoftJuan.UI.Controls;
+using PymeSoft.UI;
+using PymeSoft.UI.Controls;
 
-namespace PymeSoftJuan
+namespace PymeSoft
 {
     partial class frmArticulos
     {

@@ -6,7 +6,7 @@ using System.Collections;
 using System.Drawing;
 using System.Drawing.Printing;
 
-namespace PymeSoftJuan
+namespace PymeSoft
 {
     class ClsTicket
     {

@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Data;
-namespace PymeSoftJuan
+namespace PymeSoft
 {
     class miclase
     {

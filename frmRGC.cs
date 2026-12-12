@@ -5,9 +5,9 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
-using PymeSoftJuan.UI;
+using PymeSoft.UI;
 
-namespace PymeSoftJuan
+namespace PymeSoft
 {
     public partial class frmRGC : UiPage
     {

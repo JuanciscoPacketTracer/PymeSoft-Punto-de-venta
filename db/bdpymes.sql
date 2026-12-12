@@ -1,5 +1,5 @@
 -- ============================================================
--- PymeSoftJuan · Base de datos `bdpymes`
+-- PymeSoft · Base de datos `bdpymes`
 -- Esquema y datos de demostración
 --
 -- Basado en el respaldo original de bdpymes (MySQL 5.7, 2024).
