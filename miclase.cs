@@ -14,6 +14,10 @@ namespace PymeSoftJuan
      
         public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;database=bdpymes";
         public static MySqlConnection con;
+        /// <summary>
+        /// Permite usar la capa de datos en pruebas o vistas previas sin abrir MessageBox.
+        /// </summary>
+        public static bool Silencioso = false;
         public DataTable dt = new DataTable();
         public void conectarse()
         {
@@ -26,7 +30,8 @@ namespace PymeSoftJuan
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                if (!Silencioso)
+                    MessageBox.Show(ex.Message);
             }
         }
         public DataTable Desplegar(string CadMySql)
@@ -40,7 +45,8 @@ namespace PymeSoftJuan
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                if (!Silencioso)
+                    MessageBox.Show(ex.Message);
             }
             return dt;
         }
@@ -54,7 +60,8 @@ namespace PymeSoftJuan
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                if (!Silencioso)
+                    MessageBox.Show(ex.Message);
             }
         }
         public int ListaListaGuardar(string tabla, List<string> campos, List<string> valores)
@@ -116,7 +123,8 @@ namespace PymeSoftJuan
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                if (!Silencioso)
+                    MessageBox.Show(ex.Message);
                 return 0;
             }
         }

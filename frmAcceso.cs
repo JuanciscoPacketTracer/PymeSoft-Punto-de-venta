@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
-using System.IO;
+using PymeSoftJuan.UI;
 
 namespace PymeSoftJuan
 {
@@ -15,44 +11,88 @@ namespace PymeSoftJuan
         public FrmAcceso()
         {
             InitializeComponent();
+            ActualizarBoton();
+        }
+
+        private void credenciales_TextChanged(object sender, EventArgs e)
+        {
+            lblError.Visible = false;
+            ActualizarBoton();
+        }
+
+        private void ActualizarBoton()
+        {
+            btnaccesar.Enabled = tbusuario.Text.Trim().Length > 0 && tbcontraseña.Text.Length > 0;
         }
 
         private void btnaccesar_Click(object sender, EventArgs e)
         {
-            miclase c = new miclase();
-            DataTable t = c.Desplegar("SELECT IdUsu, ClavUsua from usuarios where NombUsua='" + tbusuario.Text + "'");
-            if (t.Rows.Count > 0 && (t.Rows[0]["ClavUsua"].ToString() == tbcontraseña.Text))
+            lblError.Visible = false;
+
+            string usuario = tbusuario.Text.Trim();
+            if (usuario.Length == 0 || tbcontraseña.Text.Length == 0)
             {
-                if (t.Rows.Count > 0)
-                {
-                    string login = t.Rows[0]["IdUsu"].ToString();
-                    frmMenu a = new frmMenu(login);
-                    a.Show();
-                    this.Hide();
-                }
+                MostrarError("Escribe tu usuario y tu contraseña.");
+                return;
+            }
+
+            miclase acceso = new miclase();
+            DataTable tabla = acceso.Desplegar(
+                "SELECT IdUsu, ClavUsua FROM usuarios WHERE NombUsua='" + usuario.Replace("'", "''") + "'");
+
+            if (tabla.Rows.Count > 0 && tabla.Rows[0]["ClavUsua"].ToString() == tbcontraseña.Text)
+            {
+                string login = tabla.Rows[0]["IdUsu"].ToString();
+                frmMenu menu = new frmMenu(login);
+                menu.Show();
+                Hide();
             }
             else
             {
-                MessageBox.Show("Ingrese un usuario y contraseña validos", "AVISO", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                MostrarError("Usuario o contraseña incorrectos. Intenta de nuevo.");
                 tbcontraseña.Clear();
                 tbcontraseña.Focus();
             }
         }
 
+        private void MostrarError(string mensaje)
+        {
+            lblError.Text = mensaje;
+            lblError.Visible = true;
+        }
+
         private void tbusuario_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (e.KeyChar == 13 && tbusuario.Text != "")
+            if (e.KeyChar == 13)
+            {
                 tbcontraseña.Focus();
+                e.Handled = true;
+            }
         }
 
         private void tbcontraseña_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (e.KeyChar == 13 && tbcontraseña.Text != "")
-                btnaccesar.Focus();
+            if (e.KeyChar == 13 && btnaccesar.Enabled)
+            {
+                btnaccesar.PerformClick();
+                e.Handled = true;
+            }
         }
-        private void button1_Click(object sender, EventArgs e)
+
+        protected override void OnShown(EventArgs e)
         {
-           
+            base.OnShown(e);
+            BeginInvoke(new MethodInvoker(delegate
+            {
+                tbusuario.Inner.Focus();
+            }));
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+                Close();
+            base.OnKeyDown(e);
         }
     }
 }

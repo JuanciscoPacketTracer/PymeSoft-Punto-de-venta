@@ -1,193 +1,372 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
+using PymeSoftJuan.UI;
+using PymeSoftJuan.UI.Controls;
 
 namespace PymeSoftJuan
 {
-    public partial class frmUsuarios : Form
+    public partial class frmUsuarios : UiPage
     {
         public string ingreso;
+
+        private enum Modo { Ver, Nuevo, Editar }
+
+        private Modo _modo = Modo.Ver;
+        private int _id;
+        private bool _cargando;
+        private UiBadge badgeModo;
+
         public frmUsuarios(string login)
         {
             InitializeComponent();
             ingreso = login;
-        }
+            SetHeader("Usuarios", "Administra quién puede entrar y qué puede hacer en el sistema.");
 
-        private void lblusuario_Click(object sender, EventArgs e)
-        {
+            badgeModo = new UiBadge();
+            badgeModo.Size = new Size(88, 28);
+            badgeModo.Margin = new Padding(0, 8, 0, 0);
+            badgeModo.Text = "CONSULTA";
+            HeaderActions.Controls.Add(badgeModo);
 
-        }
-
-        private void frmUsuarios_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            frmMenu fm = new frmMenu(ingreso);
-            fm.Show();
+            ActualizarEstado();
         }
 
         private void frmUsuarios_Load(object sender, EventArgs e)
         {
-            ActualizarDG();
-            txtId.Text = miclase.FolioSiguiente("IdUsu", "usuarios").ToString();
-        }
-        public void ActualizarDG()
-        {
-            miclase m = new miclase();
-            dgusuarios.DataSource = m.Desplegar("SELECT IdUsu as ID, NombUsua as Nombre, RolUsua as Rol from usuarios");
+            CargarGrid();
+            ActualizarEstado();
         }
 
-        private void btnsalir_Click(object sender, EventArgs e)
+        private void CargarGrid()
         {
-            this.Close();
+            _cargando = true;
+            miclase datos = new miclase();
+            dgusuarios.DataSource = datos.Desplegar(
+                "SELECT IdUsu as ID, NombUsua as Nombre, RolUsua as Rol FROM usuarios ORDER BY NombUsua");
+            Ui.EstilizarGrid(dgusuarios);
+            if (dgusuarios.Columns.Contains("ID"))
+                dgusuarios.Columns["ID"].FillWeight = 30;
+            if (dgusuarios.Columns.Contains("Nombre"))
+                dgusuarios.Columns["Nombre"].FillWeight = 140;
+            if (dgusuarios.Columns.Contains("Rol"))
+                dgusuarios.Columns["Rol"].FillWeight = 120;
+
+            dgusuarios.ClearSelection();
+            _cargando = false;
+            lblGridTitulo.Text = "Usuarios registrados · " + dgusuarios.Rows.Count;
         }
-        public void Limpia()
+
+        private void dgusuarios_SelectionChanged(object sender, EventArgs e)
+        {
+            if (_cargando || _modo != Modo.Ver)
+                return;
+            if (dgusuarios.CurrentRow == null || dgusuarios.CurrentRow.Index < 0)
+                return;
+
+            DataGridViewRow fila = dgusuarios.CurrentRow;
+            _id = Convert.ToInt32(fila.Cells[0].Value);
+            txtusuario.Text = Convert.ToString(fila.Cells[1].Value);
+            string rol = Convert.ToString(fila.Cells[2].Value);
+            if (cbrol.Items.Contains(rol))
+                cbrol.SelectedItem = rol;
+
+            DataTable clave = new miclase().Desplegar(
+                "SELECT ClavUsua FROM usuarios WHERE IdUsu='" + _id + "'");
+            txtclave.Text = (clave != null && clave.Rows.Count > 0)
+                ? clave.Rows[0]["ClavUsua"].ToString()
+                : string.Empty;
+
+            lblError.Visible = false;
+            ActualizarEstado();
+        }
+
+        private void dgusuarios_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgusuarios.Columns[e.ColumnIndex].Name != "Rol") return;
+
+            string rol = Convert.ToString(e.Value);
+            if (rol == "ADMINISTRADOR")
+            {
+                e.CellStyle.BackColor = Theme.SuperficieAzul;
+                e.CellStyle.ForeColor = Theme.AzulTexto;
+            }
+            else if (rol == "SUPERVISOR")
+            {
+                e.CellStyle.BackColor = Theme.SuperficieAmarilla;
+                e.CellStyle.ForeColor = Theme.AmarilloTexto;
+            }
+        }
+
+        private void ActualizarEstado()
+        {
+            bool editando = _modo != Modo.Ver;
+
+            txtusuario.Enabled = editando;
+            txtclave.Enabled = editando;
+            cbrol.Enabled = editando;
+            txtbuscar.Enabled = !editando;
+            dgusuarios.Enabled = !editando;
+
+            btnNuevo.Enabled = !editando;
+            btnGuardar.Enabled = editando;
+            btnCancelar.Enabled = editando;
+            btnEditar.Enabled = !editando && _id > 0;
+            btnEliminar.Enabled = !editando && _id > 0;
+
+            if (badgeModo != null)
+            {
+                badgeModo.Text = _modo == Modo.Nuevo ? "NUEVO" : (_modo == Modo.Editar ? "EDITANDO" : "CONSULTA");
+                badgeModo.TextColor = _modo == Modo.Ver ? Theme.AzulTexto : Theme.AmarilloTexto;
+                badgeModo.FillColor = _modo == Modo.Ver ? Theme.SuperficieAzul : Theme.SuperficieAmarilla;
+            }
+        }
+
+        private void Limpiar()
         {
             txtusuario.Clear();
-            cbrol.Text = " ";
             txtclave.Clear();
-        }
-        public void Habilita()
-        {
-            cbrol.Enabled = true;
-            txtusuario.Enabled = true;
-            txtclave.Enabled = true;
-        }
-        public void Deshabilita()
-        {
-            txtclave.Enabled = false;
-            cbrol.Enabled = false;
-            txtusuario.Enabled = false;
+            cbrol.SelectedIndex = 2;
+            lblError.Visible = false;
         }
 
-        private void dgusuarios_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void btnNuevo_Click(object sender, EventArgs e)
         {
-            txtId.Text = dgusuarios.CurrentRow.Cells[0].Value.ToString();
-            txtusuario.Text = dgusuarios.CurrentRow.Cells[1].Value.ToString();
-            txtclave.Text = dgusuarios.CurrentRow.Cells[2].Value.ToString();
-            cbrol.Text = dgusuarios.CurrentRow.Cells[3].Value.ToString();
-            btneliminar.Enabled = true;
-            Habilita();
-            txtId.Enabled = false;
+            _modo = Modo.Nuevo;
+            _id = 0;
+            Limpiar();
+            dgusuarios.ClearSelection();
+            ActualizarEstado();
             txtusuario.Focus();
         }
 
-        private void btneliminar_Click(object sender, EventArgs e)
+        private void btnEditar_Click(object sender, EventArgs e)
         {
-            miclase c = new miclase();
-            DataTable ci = c.Desplegar("Select NombUsua from usuarios where IdUsu='" + txtId.Text + "'");
-            DialogResult result = MessageBox.Show("Esta seguro de eliminar permanentemente el usuario " + ci.Rows[0]["NombUsua"].ToString() + "", "Advertencia", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (result == DialogResult.Yes)
+            if (_id == 0) return;
+            _modo = Modo.Editar;
+            ActualizarEstado();
+            txtusuario.Focus();
+        }
+
+        private void btnCancelar_Click(object sender, EventArgs e)
+        {
+            _modo = Modo.Ver;
+            _id = 0;
+            Limpiar();
+            dgusuarios.ClearSelection();
+            ActualizarEstado();
+        }
+
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            if (!Validar())
+                return;
+
+            string usuario = txtusuario.Text.Trim().Replace("'", "''");
+            string clave = txtclave.Text.Replace("'", "''");
+            string rol = Convert.ToString(cbrol.SelectedItem);
+            miclase datos = new miclase();
+
+            DataTable duplicado = datos.Desplegar(
+                "SELECT IdUsu FROM usuarios WHERE NombUsua='" + usuario +
+                "' AND IdUsu<>'" + _id + "'");
+            if (duplicado != null && duplicado.Rows.Count > 0)
             {
-                c.Ejecutar("DELETE FROM `usuarios` WHERE `IdUsu`='" + txtId.Text + "'");
-                MessageBox.Show("Se eliminó correctamente el usuario " + ci.Rows[0]["NombUsua"].ToString());
+                MostrarError("Ya existe un usuario con ese nombre.");
+                txtusuario.Focus();
+                return;
+            }
+
+            if (_modo == Modo.Nuevo)
+            {
+                datos.Ejecutar(
+                    "INSERT INTO usuarios VALUES(NULL,'" + usuario + "','" + clave + "','" + rol + "')");
+                DataTable nuevo = datos.Desplegar(
+                    "SELECT IdUsu FROM usuarios WHERE NombUsua='" + usuario + "'");
+                if (nuevo != null && nuevo.Rows.Count > 0)
+                    _id = Convert.ToInt32(nuevo.Rows[0]["IdUsu"]);
             }
             else
-                MessageBox.Show("No se eliminó el usuario " + ci.Rows[0]["NombUsua"].ToString());
-            finalizar();
+            {
+                datos.Ejecutar(
+                    "UPDATE usuarios SET NombUsua='" + usuario + "', ClavUsua='" + clave +
+                    "', RolUsua='" + rol + "' WHERE IdUsu='" + _id + "'");
+            }
+
+            _modo = Modo.Ver;
+            CargarGrid();
+            SeleccionarPorId(_id);
+            ActualizarEstado();
+            MessageBox.Show(this, "El usuario se guardó correctamente.", "Usuarios",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private bool Validar()
+        {
+            if (string.IsNullOrWhiteSpace(txtusuario.Text) ||
+                string.IsNullOrWhiteSpace(txtclave.Text) ||
+                cbrol.SelectedIndex < 0)
+            {
+                MostrarError("Completa usuario, contraseña y rol antes de guardar.");
+                return false;
+            }
+
+            if (txtclave.Text.Length < 4)
+            {
+                MostrarError("La contraseña debe tener al menos 4 caracteres.");
+                txtclave.Focus();
+                return false;
+            }
+            return true;
+        }
+
+        private void MostrarError(string mensaje)
+        {
+            lblError.Text = mensaje;
+            lblError.Visible = true;
+        }
+
+        private void btnEliminar_Click(object sender, EventArgs e)
+        {
+            if (_id == 0) return;
+
+            if (Convert.ToInt32(_id) == Convert.ToInt32(ingreso))
+            {
+                MessageBox.Show(this, "No puedes eliminar el usuario con el que estás trabajando.",
+                    "Usuario en uso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataTable usuario = new miclase().Desplegar(
+                "SELECT NombUsua, RolUsua FROM usuarios WHERE IdUsu='" + _id + "'");
+            if (usuario == null || usuario.Rows.Count == 0)
+                return;
+
+            string nombre = usuario.Rows[0]["NombUsua"].ToString();
+            string rol = usuario.Rows[0]["RolUsua"].ToString();
+            if (rol == "ADMINISTRADOR")
+            {
+                DataTable admins = new miclase().Desplegar(
+                    "SELECT COUNT(*) FROM usuarios WHERE RolUsua='ADMINISTRADOR'");
+                if (admins != null && Convert.ToInt32(admins.Rows[0][0]) <= 1)
+                {
+                    MessageBox.Show(this, "No puedes eliminar al último administrador.",
+                        "Administrador requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
+            DialogResult respuesta = MessageBox.Show(this,
+                "¿Eliminar permanentemente al usuario " + nombre + "?",
+                "Eliminar usuario", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (respuesta != DialogResult.Yes)
+                return;
+
+            new miclase().Ejecutar("DELETE FROM usuarios WHERE IdUsu='" + _id + "'");
+            _id = 0;
+            Limpiar();
+            CargarGrid();
+            ActualizarEstado();
+            MessageBox.Show(this, "El usuario se eliminó correctamente.", "Usuarios",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void SeleccionarPorId(int id)
+        {
+            _cargando = true;
+            foreach (DataGridViewRow fila in dgusuarios.Rows)
+            {
+                if (Convert.ToInt32(fila.Cells[0].Value) == id)
+                {
+                    dgusuarios.CurrentCell = fila.Cells[0];
+                    fila.Selected = true;
+                    break;
+                }
+            }
+            _cargando = false;
+        }
+
+        private void txtbuscar_TextChanged(object sender, EventArgs e)
+        {
+            Ui.FiltrarGrid(dgusuarios, txtbuscar.Text);
+            lblGridTitulo.Text = "Usuarios registrados · " + dgusuarios.Rows.Count;
         }
 
         private void txtusuario_KeyPress(object sender, KeyPressEventArgs e)
         {
-            miclase.SoloCaracteres(e);
-             if (e.KeyChar == 13 && txtusuario.Text != "")
-            txtclave.Focus();
-
-        }
-
-        private void btnguardar_Click(object sender, EventArgs e)
-        {
-            miclase n = new miclase();
-            if (string.IsNullOrWhiteSpace(txtusuario.Text) ||
-            string.IsNullOrWhiteSpace(txtclave.Text) ||
-            string.IsNullOrWhiteSpace(cbrol.Text))
+            if (e.KeyChar == 13)
             {
-                MessageBox.Show("Por favor, complete todos los campos antes de guardar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                txtusuario.Focus();
-                return;
-            }
-            else
-            {
-                DataTable dt = n.Desplegar("SELECT IdUsu from usuarios WHERE `NombUsua`='" + txtusuario.Text + "'");
-                if (dt.Rows.Count > 0)
-                {
-                    MessageBox.Show("Ya existe un usuario con el nombre " + txtusuario);
-                }
-                else
-                {
-                    n.Ejecutar("INSERT INTO usuarios values('" + txtId.Text + "','" + txtusuario.Text + "','" + txtclave.Text + "','" + cbrol.Text + "')");
-                    MessageBox.Show("Se guardó correctamente el usuario " + txtusuario.Text);
-                }
-                finalizar();
+                txtclave.Focus();
+                e.Handled = true;
             }
         }
-   private void finalizar()
-{
-   ActualizarDG();
-    Limpia();
-    Deshabilita();
-    btnguardar.Enabled = false;
-    txtId.Enabled = true;
-    cbrol.Text = "OPERADOR";
-    txtId.Text = miclase.FolioSiguiente("IdUsu", "usuarios").ToString();
-    txtId.Focus();
-}
+
         private void txtclave_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (e.KeyChar == 13) cbrol.Focus();
+            if (e.KeyChar == 13)
+            {
+                cbrol.Focus();
+                e.Handled = true;
+            }
         }
 
         private void cbrol_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (e.KeyChar == 13)
-                if (btnguardar.Enabled == true)
-                    btnguardar.Focus();
-                else
-                    btneliminar.Focus();
-        }
-
-        private void txtId_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            miclase u = new miclase();
-            miclase.SoloNumeros(e);
-            if (e.KeyChar == 27)
-                this.Close();
-            if (e.KeyChar == 13 && txtusuario.Text != " ")
+            if (e.KeyChar == 13 && btnGuardar.Enabled)
             {
-                DataTable datos;
-                datos = u.Desplegar("Select * from usuarios where IdUsu='" + txtId.Text + "'");
-                Habilita();
-                if (datos.Rows.Count > 0)
-                {
-                    txtusuario.Text = datos.Rows[0]["NombUsua"].ToString();
-                    txtclave.Text = datos.Rows[0]["ClavUsua"].ToString();
-                    cbrol.Text = datos.Rows[0]["RolUsua"].ToString();
-                    btneliminar.Enabled = true;
-                }
-                else
-                    btnguardar.Enabled = true;
-                txtId.Enabled = false;
-                txtusuario.Focus();
+                btnGuardar.PerformClick();
+                e.Handled = true;
             }
         }
 
-        private void cbrol_SelectedIndexChanged(object sender, EventArgs e)
+        protected override void OnKeyDown(KeyEventArgs e)
         {
-
+            if (e.Control && e.KeyCode == Keys.S && btnGuardar.Enabled)
+            {
+                btnGuardar.PerformClick();
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.F2 && btnNuevo.Enabled)
+            {
+                btnNuevo.PerformClick();
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                if (_modo != Modo.Ver)
+                {
+                    btnCancelar.PerformClick();
+                    e.Handled = true;
+                }
+                else
+                {
+                    Close();
+                }
+            }
+            base.OnKeyDown(e);
         }
 
-        private void lblclave_Click(object sender, EventArgs e)
+        private void frmUsuarios_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (e.CloseReason == CloseReason.ApplicationExitCall)
+                return;
 
-        }
+            if (_modo != Modo.Ver)
+            {
+                DialogResult respuesta = MessageBox.Show(this,
+                    "Hay cambios sin guardar. ¿Deseas salir de todos modos?",
+                    "Cambios sin guardar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (respuesta != DialogResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+            }
 
-        private void txtclave_TextChanged(object sender, EventArgs e)
-        {
-
+            frmMenu menu = new frmMenu(ingreso);
+            menu.Show();
         }
     }
 }
-

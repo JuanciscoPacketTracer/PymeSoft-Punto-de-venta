@@ -1,16 +1,15 @@
-﻿namespace PymeSoftJuan
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+using PymeSoftJuan.UI;
+using PymeSoftJuan.UI.Controls;
+
+namespace PymeSoftJuan
 {
     partial class FrmAcceso
     {
-        /// <summary>
-        /// Variable del diseñador requerida.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Limpiar los recursos que se estén utilizando.
-        /// </summary>
-        /// <param name="disposing">true si los recursos administrados se deben eliminar; false en caso contrario, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -20,121 +19,244 @@
             base.Dispose(disposing);
         }
 
-        #region Código generado por el Diseñador de Windows Forms
-
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido del método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
-            this.btnaccesar = new System.Windows.Forms.Button();
-            this.label1 = new System.Windows.Forms.Label();
-            this.tbusuario = new System.Windows.Forms.TextBox();
-            this.label2 = new System.Windows.Forms.Label();
-            this.label3 = new System.Windows.Forms.Label();
-            this.tbcontraseña = new System.Windows.Forms.TextBox();
-            this.button1 = new System.Windows.Forms.Button();
+            this.components = new System.ComponentModel.Container();
             this.SuspendLayout();
-            // 
-            // btnaccesar
-            // 
-            this.btnaccesar.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnaccesar.Location = new System.Drawing.Point(127, 182);
-            this.btnaccesar.Name = "btnaccesar";
-            this.btnaccesar.Size = new System.Drawing.Size(162, 51);
-            this.btnaccesar.TabIndex = 0;
-            this.btnaccesar.Text = "Accesar";
-            this.btnaccesar.UseVisualStyleBackColor = true;
-            this.btnaccesar.Click += new System.EventHandler(this.btnaccesar_Click);
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(118, 9);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(171, 25);
-            this.label1.TabIndex = 1;
-            this.label1.Text = "Punto de venta";
-            // 
-            // tbusuario
-            // 
-            this.tbusuario.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tbusuario.Location = new System.Drawing.Point(131, 98);
-            this.tbusuario.Name = "tbusuario";
-            this.tbusuario.Size = new System.Drawing.Size(158, 22);
-            this.tbusuario.TabIndex = 0;
-            this.tbusuario.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.tbusuario_KeyPress);
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(9, 98);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(80, 16);
-            this.label2.TabIndex = 3;
-            this.label2.Text = "USUARIO:";
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(9, 134);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(116, 16);
-            this.label3.TabIndex = 4;
-            this.label3.Text = "CONTRASEÑA:";
-            // 
-            // tbcontraseña
-            // 
-            this.tbcontraseña.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tbcontraseña.Location = new System.Drawing.Point(131, 131);
-            this.tbcontraseña.Name = "tbcontraseña";
-            this.tbcontraseña.PasswordChar = '*';
-            this.tbcontraseña.Size = new System.Drawing.Size(158, 22);
-            this.tbcontraseña.TabIndex = 5;
-            this.tbcontraseña.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.tbcontraseña_KeyPress);
-            // 
-            // button1
-            // 
-            this.button1.Location = new System.Drawing.Point(12, 273);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 6;
-            this.button1.Text = "RespaldarBD";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
-            // 
-            // FrmAcceso
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(419, 298);
-            this.Controls.Add(this.button1);
-            this.Controls.Add(this.tbcontraseña);
-            this.Controls.Add(this.label3);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.tbusuario);
-            this.Controls.Add(this.label1);
-            this.Controls.Add(this.btnaccesar);
-            this.Name = "FrmAcceso";
-            this.Text = "ACCESO";
-            this.ResumeLayout(false);
-            this.PerformLayout();
 
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.BackColor = Theme.Fondo;
+            this.ClientSize = new Size(880, 560);
+            this.Font = Theme.Cuerpo;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+            this.MinimizeBox = true;
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.Text = "PymeSoft · Acceso";
+            this.KeyPreview = true;
+
+            this.panelMarca = new Panel();
+            this.panelMarca.Dock = DockStyle.Left;
+            this.panelMarca.Width = 360;
+            this.panelMarca.BackColor = Theme.AzulPastel;
+            this.panelMarca.Paint += new PaintEventHandler(this.panelMarca_Paint);
+
+            this.pbLogo = new PictureBox();
+            this.pbLogo.Location = new Point(120, 70);
+            this.pbLogo.Size = new Size(120, 120);
+            this.pbLogo.BackColor = Color.Transparent;
+            this.pbLogo.SizeMode = PictureBoxSizeMode.Zoom;
+            this.pbLogo.Image = Ui.Logo();
+
+            this.lblMarca = new Label();
+            this.lblMarca.AutoSize = false;
+            this.lblMarca.Location = new Point(40, 212);
+            this.lblMarca.Size = new Size(280, 44);
+            this.lblMarca.Font = Theme.Marca;
+            this.lblMarca.ForeColor = Theme.AzulProfundo;
+            this.lblMarca.BackColor = Color.Transparent;
+            this.lblMarca.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblMarca.Text = "PymeSoft";
+
+            this.lblMarcaSub = new Label();
+            this.lblMarcaSub.AutoSize = false;
+            this.lblMarcaSub.Location = new Point(40, 260);
+            this.lblMarcaSub.Size = new Size(280, 24);
+            this.lblMarcaSub.Font = new Font(Theme.FontName, 11.5f, FontStyle.Regular);
+            this.lblMarcaSub.ForeColor = Theme.AzulTexto;
+            this.lblMarcaSub.BackColor = Color.Transparent;
+            this.lblMarcaSub.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblMarcaSub.Text = "Punto de venta";
+
+            this.lblTagline = new Label();
+            this.lblTagline.AutoSize = false;
+            this.lblTagline.Location = new Point(40, 404);
+            this.lblTagline.Size = new Size(280, 64);
+            this.lblTagline.Font = new Font(Theme.FontName, 10.5f, FontStyle.Regular);
+            this.lblTagline.ForeColor = Theme.AzulProfundo;
+            this.lblTagline.BackColor = Color.Transparent;
+            this.lblTagline.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblTagline.Text = "Catálogos, ventas y tickets\npara tu negocio.";
+
+            this.lblPieMarca = new Label();
+            this.lblPieMarca.AutoSize = false;
+            this.lblPieMarca.Location = new Point(40, 512);
+            this.lblPieMarca.Size = new Size(280, 20);
+            this.lblPieMarca.Font = Theme.Pequena;
+            this.lblPieMarca.ForeColor = Theme.AzulTexto;
+            this.lblPieMarca.BackColor = Color.Transparent;
+            this.lblPieMarca.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblPieMarca.Text = "PymeSoft · 2026";
+
+            this.panelMarca.Controls.Add(this.lblPieMarca);
+            this.panelMarca.Controls.Add(this.lblTagline);
+            this.panelMarca.Controls.Add(this.lblMarcaSub);
+            this.panelMarca.Controls.Add(this.lblMarca);
+            this.panelMarca.Controls.Add(this.pbLogo);
+
+            this.panelDerecho = new Panel();
+            this.panelDerecho.Dock = DockStyle.Fill;
+            this.panelDerecho.BackColor = Theme.Fondo;
+            this.panelDerecho.Padding = new Padding(54, 56, 54, 56);
+
+            this.cardAcceso = new UiCard();
+            this.cardAcceso.Dock = DockStyle.Fill;
+            this.cardAcceso.Padding = new Padding(32);
+            this.cardAcceso.FillColor = Theme.Superficie;
+            this.cardAcceso.CornerRadius = 22;
+            this.cardAcceso.TabIndex = 0;
+
+            this.formulario = new TableLayoutPanel();
+            this.formulario.Dock = DockStyle.Fill;
+            this.formulario.BackColor = Color.Transparent;
+            this.formulario.ColumnCount = 1;
+            this.formulario.RowCount = 12;
+            this.formulario.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+            this.formulario.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formulario.TabIndex = 0;
+
+            this.lblBienvenido = new Label();
+            this.lblBienvenido.AutoSize = true;
+            this.lblBienvenido.Font = Theme.TituloGrande;
+            this.lblBienvenido.ForeColor = Theme.Texto;
+            this.lblBienvenido.BackColor = Color.Transparent;
+            this.lblBienvenido.Margin = new Padding(0);
+            this.lblBienvenido.Text = "Bienvenido";
+
+            this.lblIndicacion = new Label();
+            this.lblIndicacion.AutoSize = true;
+            this.lblIndicacion.Font = Theme.Cuerpo;
+            this.lblIndicacion.ForeColor = Theme.TextoSecundario;
+            this.lblIndicacion.BackColor = Color.Transparent;
+            this.lblIndicacion.Margin = new Padding(0, 5, 0, 0);
+            this.lblIndicacion.Text = "Ingresa con tu cuenta para continuar.";
+
+            this.lblUsuario = new Label();
+            this.lblUsuario.AutoSize = true;
+            this.lblUsuario.Font = Theme.Etiqueta;
+            this.lblUsuario.ForeColor = Theme.TextoSecundario;
+            this.lblUsuario.BackColor = Color.Transparent;
+            this.lblUsuario.Margin = new Padding(0, 0, 0, 5);
+            this.lblUsuario.Text = "USUARIO";
+
+            this.tbusuario = new UiTextBox();
+            this.tbusuario.Dock = DockStyle.Fill;
+            this.tbusuario.Margin = new Padding(0, 0, 0, 0);
+            this.tbusuario.PlaceholderText = "Escribe tu usuario";
+            this.tbusuario.IconGlyph = Icons.Usuario;
+            this.tbusuario.TabIndex = 0;
+            this.tbusuario.TextChanged += new EventHandler(this.credenciales_TextChanged);
+            this.tbusuario.KeyPress += new KeyPressEventHandler(this.tbusuario_KeyPress);
+
+            this.lblContrasena = new Label();
+            this.lblContrasena.AutoSize = true;
+            this.lblContrasena.Font = Theme.Etiqueta;
+            this.lblContrasena.ForeColor = Theme.TextoSecundario;
+            this.lblContrasena.BackColor = Color.Transparent;
+            this.lblContrasena.Margin = new Padding(0, 0, 0, 5);
+            this.lblContrasena.Text = "CONTRASEÑA";
+
+            this.tbcontraseña = new UiTextBox();
+            this.tbcontraseña.Dock = DockStyle.Fill;
+            this.tbcontraseña.Margin = new Padding(0);
+            this.tbcontraseña.PlaceholderText = "Escribe tu contraseña";
+            this.tbcontraseña.IconGlyph = Icons.Candado;
+            this.tbcontraseña.PasswordChar = '●';
+            this.tbcontraseña.TabIndex = 1;
+            this.tbcontraseña.TextChanged += new EventHandler(this.credenciales_TextChanged);
+            this.tbcontraseña.KeyPress += new KeyPressEventHandler(this.tbcontraseña_KeyPress);
+
+            this.lblError = new Label();
+            this.lblError.AutoSize = false;
+            this.lblError.Dock = DockStyle.Fill;
+            this.lblError.Font = Theme.Pequena;
+            this.lblError.ForeColor = Theme.PeligroTexto;
+            this.lblError.BackColor = Color.Transparent;
+            this.lblError.Margin = new Padding(0, 4, 0, 0);
+            this.lblError.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblError.Visible = false;
+
+            this.btnaccesar = new UiButton();
+            this.btnaccesar.Dock = DockStyle.Fill;
+            this.btnaccesar.Margin = new Padding(0, 8, 0, 0);
+            this.btnaccesar.Kind = UiButtonKind.Primary;
+            this.btnaccesar.Text = "Ingresar";
+            this.btnaccesar.IconGlyph = Icons.Siguiente;
+            this.btnaccesar.Font = Theme.CuerpoBold;
+            this.btnaccesar.TabIndex = 2;
+            this.btnaccesar.Enabled = false;
+            this.btnaccesar.Click += new EventHandler(this.btnaccesar_Click);
+
+            this.lblPie = new Label();
+            this.lblPie.AutoSize = true;
+            this.lblPie.Dock = DockStyle.Fill;
+            this.lblPie.Font = Theme.Pequena;
+            this.lblPie.ForeColor = Theme.TextoTenue;
+            this.lblPie.BackColor = Color.Transparent;
+            this.lblPie.Margin = new Padding(0, 12, 0, 0);
+            this.lblPie.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblPie.Text = "Sistema de punto de venta para PyMEs";
+
+            this.formulario.Controls.Add(this.lblBienvenido, 0, 0);
+            this.formulario.Controls.Add(this.lblIndicacion, 0, 1);
+            this.formulario.Controls.Add(this.lblUsuario, 0, 3);
+            this.formulario.Controls.Add(this.tbusuario, 0, 4);
+            this.formulario.Controls.Add(this.lblContrasena, 0, 6);
+            this.formulario.Controls.Add(this.tbcontraseña, 0, 7);
+            this.formulario.Controls.Add(this.lblError, 0, 8);
+            this.formulario.Controls.Add(this.btnaccesar, 0, 10);
+            this.formulario.Controls.Add(this.lblPie, 0, 11);
+
+            this.cardAcceso.Controls.Add(this.formulario);
+            this.panelDerecho.Controls.Add(this.cardAcceso);
+
+            this.Controls.Add(this.panelDerecho);
+            this.Controls.Add(this.panelMarca);
+
+            this.AcceptButton = this.btnaccesar;
+            this.ResumeLayout(false);
         }
 
-        #endregion
+        private void panelMarca_Paint(object sender, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (SolidBrush blanco = new SolidBrush(Color.FromArgb(55, Color.White)))
+                e.Graphics.FillEllipse(blanco, -70, 330, 230, 230);
+            using (SolidBrush amarillo = new SolidBrush(Color.FromArgb(105, 255, 246, 214)))
+                e.Graphics.FillEllipse(amarillo, 250, 24, 120, 120);
+            using (SolidBrush azul = new SolidBrush(Color.FromArgb(45, Theme.AzulProfundo)))
+                e.Graphics.FillEllipse(azul, 280, 456, 90, 90);
+        }
 
-        private System.Windows.Forms.Button btnaccesar;
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox tbusuario;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.TextBox tbcontraseña;
-        private System.Windows.Forms.Button button1;
+        private Panel panelMarca;
+        private Panel panelDerecho;
+        private UiCard cardAcceso;
+        private TableLayoutPanel formulario;
+        private PictureBox pbLogo;
+        private Label lblMarca;
+        private Label lblMarcaSub;
+        private Label lblTagline;
+        private Label lblPieMarca;
+        private Label lblBienvenido;
+        private Label lblIndicacion;
+        private Label lblUsuario;
+        private Label lblContrasena;
+        private Label lblError;
+        private Label lblPie;
+        private UiTextBox tbusuario;
+        private UiTextBox tbcontraseña;
+        private UiButton btnaccesar;
     }
 }
-

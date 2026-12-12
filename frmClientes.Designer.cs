@@ -1,16 +1,15 @@
-﻿namespace PymeSoftJuan
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+using PymeSoftJuan.UI;
+using PymeSoftJuan.UI.Controls;
+
+namespace PymeSoftJuan
 {
     partial class frmClientes
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -20,275 +19,239 @@
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
-
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            this.lblcodigo = new System.Windows.Forms.Label();
-            this.txtcodigo = new System.Windows.Forms.TextBox();
-            this.btnguardar = new System.Windows.Forms.Button();
-            this.txtrfc = new System.Windows.Forms.TextBox();
-            this.lblrfc = new System.Windows.Forms.Label();
-            this.btneliminar = new System.Windows.Forms.Button();
-            this.txtnombre = new System.Windows.Forms.TextBox();
-            this.lblnombre = new System.Windows.Forms.Label();
-            this.btnsalir = new System.Windows.Forms.Button();
-            this.txtemail = new System.Windows.Forms.TextBox();
-            this.lblemail = new System.Windows.Forms.Label();
-            this.txttelefono = new System.Windows.Forms.TextBox();
-            this.lbltelefono = new System.Windows.Forms.Label();
-            this.txtdireccion = new System.Windows.Forms.TextBox();
-            this.lbldireccion = new System.Windows.Forms.Label();
-            this.dgclientes = new System.Windows.Forms.DataGridView();
-            this.btnNuevo = new System.Windows.Forms.Button();
-            ((System.ComponentModel.ISupportInitialize)(this.dgclientes)).BeginInit();
+            this.components = new System.ComponentModel.Container();
             this.SuspendLayout();
-            // 
-            // lblcodigo
-            // 
-            this.lblcodigo.AutoSize = true;
-            this.lblcodigo.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblcodigo.Location = new System.Drawing.Point(13, 5);
-            this.lblcodigo.Name = "lblcodigo";
-            this.lblcodigo.Size = new System.Drawing.Size(90, 24);
-            this.lblcodigo.TabIndex = 0;
-            this.lblcodigo.Text = "CODIGO";
-            this.lblcodigo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // txtcodigo
-            // 
-            this.txtcodigo.Enabled = false;
-            this.txtcodigo.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtcodigo.Location = new System.Drawing.Point(17, 32);
-            this.txtcodigo.Name = "txtcodigo";
-            this.txtcodigo.Size = new System.Drawing.Size(174, 29);
-            this.txtcodigo.TabIndex = 0;
-            this.txtcodigo.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtcodigo_KeyPress);
-            // 
-            // btnguardar
-            // 
-            this.btnguardar.Enabled = false;
-            this.btnguardar.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnguardar.Location = new System.Drawing.Point(263, 445);
-            this.btnguardar.Name = "btnguardar";
-            this.btnguardar.Size = new System.Drawing.Size(120, 104);
-            this.btnguardar.TabIndex = 2;
-            this.btnguardar.Text = "Guardar";
-            this.btnguardar.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnguardar.UseVisualStyleBackColor = true;
-            this.btnguardar.Click += new System.EventHandler(this.btnguardar_Click);
-            // 
-            // txtrfc
-            // 
-            this.txtrfc.Enabled = false;
-            this.txtrfc.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtrfc.Location = new System.Drawing.Point(197, 32);
-            this.txtrfc.Name = "txtrfc";
-            this.txtrfc.Size = new System.Drawing.Size(217, 29);
-            this.txtrfc.TabIndex = 2;
-            this.txtrfc.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtrfc_KeyPress);
-            // 
-            // lblrfc
-            // 
-            this.lblrfc.AutoSize = true;
-            this.lblrfc.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblrfc.Location = new System.Drawing.Point(193, 5);
-            this.lblrfc.Name = "lblrfc";
-            this.lblrfc.Size = new System.Drawing.Size(51, 24);
-            this.lblrfc.TabIndex = 3;
-            this.lblrfc.Text = "RFC";
-            this.lblrfc.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btneliminar
-            // 
-            this.btneliminar.Enabled = false;
-            this.btneliminar.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btneliminar.Location = new System.Drawing.Point(389, 445);
-            this.btneliminar.Name = "btneliminar";
-            this.btneliminar.Size = new System.Drawing.Size(120, 104);
-            this.btneliminar.TabIndex = 8;
-            this.btneliminar.Text = "Eliminar";
-            this.btneliminar.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btneliminar.UseVisualStyleBackColor = true;
-            this.btneliminar.Click += new System.EventHandler(this.btneliminar_Click);
-            // 
-            // txtnombre
-            // 
-            this.txtnombre.Enabled = false;
-            this.txtnombre.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtnombre.Location = new System.Drawing.Point(423, 32);
-            this.txtnombre.Name = "txtnombre";
-            this.txtnombre.Size = new System.Drawing.Size(346, 29);
-            this.txtnombre.TabIndex = 7;
-            this.txtnombre.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtnombre_KeyPress);
-            // 
-            // lblnombre
-            // 
-            this.lblnombre.AutoSize = true;
-            this.lblnombre.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblnombre.Location = new System.Drawing.Point(419, 5);
-            this.lblnombre.Name = "lblnombre";
-            this.lblnombre.Size = new System.Drawing.Size(99, 24);
-            this.lblnombre.TabIndex = 6;
-            this.lblnombre.Text = "NOMBRE";
-            this.lblnombre.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnsalir
-            // 
-            this.btnsalir.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnsalir.Location = new System.Drawing.Point(649, 445);
-            this.btnsalir.Name = "btnsalir";
-            this.btnsalir.Size = new System.Drawing.Size(120, 104);
-            this.btnsalir.TabIndex = 9;
-            this.btnsalir.Text = "Salir";
-            this.btnsalir.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnsalir.UseVisualStyleBackColor = true;
-            this.btnsalir.Click += new System.EventHandler(this.btnsalir_Click);
-            // 
-            // txtemail
-            // 
-            this.txtemail.Enabled = false;
-            this.txtemail.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtemail.Location = new System.Drawing.Point(476, 105);
-            this.txtemail.Name = "txtemail";
-            this.txtemail.Size = new System.Drawing.Size(293, 29);
-            this.txtemail.TabIndex = 15;
-            this.txtemail.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtemail_KeyPress);
-            // 
-            // lblemail
-            // 
-            this.lblemail.AutoSize = true;
-            this.lblemail.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblemail.Location = new System.Drawing.Point(472, 78);
-            this.lblemail.Name = "lblemail";
-            this.lblemail.Size = new System.Drawing.Size(71, 24);
-            this.lblemail.TabIndex = 14;
-            this.lblemail.Text = "EMAIL";
-            this.lblemail.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // txttelefono
-            // 
-            this.txttelefono.Enabled = false;
-            this.txttelefono.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txttelefono.Location = new System.Drawing.Point(268, 105);
-            this.txttelefono.MaxLength = 10;
-            this.txttelefono.Name = "txttelefono";
-            this.txttelefono.Size = new System.Drawing.Size(202, 29);
-            this.txttelefono.TabIndex = 13;
-            this.txttelefono.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txttelefono_KeyPress);
-            // 
-            // lbltelefono
-            // 
-            this.lbltelefono.AutoSize = true;
-            this.lbltelefono.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbltelefono.Location = new System.Drawing.Point(264, 78);
-            this.lbltelefono.Name = "lbltelefono";
-            this.lbltelefono.Size = new System.Drawing.Size(122, 24);
-            this.lbltelefono.TabIndex = 12;
-            this.lbltelefono.Text = "TELEFONO";
-            this.lbltelefono.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // txtdireccion
-            // 
-            this.txtdireccion.Enabled = false;
-            this.txtdireccion.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtdireccion.Location = new System.Drawing.Point(17, 105);
-            this.txtdireccion.Name = "txtdireccion";
-            this.txtdireccion.Size = new System.Drawing.Size(245, 29);
-            this.txtdireccion.TabIndex = 11;
-            this.txtdireccion.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtdireccion_KeyPress);
-            // 
-            // lbldireccion
-            // 
-            this.lbldireccion.AutoSize = true;
-            this.lbldireccion.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbldireccion.Location = new System.Drawing.Point(13, 78);
-            this.lbldireccion.Name = "lbldireccion";
-            this.lbldireccion.Size = new System.Drawing.Size(121, 24);
-            this.lbldireccion.TabIndex = 10;
-            this.lbldireccion.Text = "DIRECCION";
-            this.lbldireccion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // dgclientes
-            // 
-            this.dgclientes.AllowUserToAddRows = false;
-            this.dgclientes.AllowUserToDeleteRows = false;
-            this.dgclientes.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.AllCellsExceptHeader;
-            this.dgclientes.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
-            this.dgclientes.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgclientes.Location = new System.Drawing.Point(10, 160);
-            this.dgclientes.Name = "dgclientes";
-            this.dgclientes.ReadOnly = true;
-            this.dgclientes.Size = new System.Drawing.Size(759, 279);
-            this.dgclientes.TabIndex = 16;
-            this.dgclientes.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgclientes_CellClick);
-            // 
-            // btnNuevo
-            // 
-            this.btnNuevo.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNuevo.Location = new System.Drawing.Point(10, 445);
-            this.btnNuevo.Name = "btnNuevo";
-            this.btnNuevo.Size = new System.Drawing.Size(120, 104);
-            this.btnNuevo.TabIndex = 0;
-            this.btnNuevo.Text = "Nuevo";
-            this.btnNuevo.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-            this.btnNuevo.UseVisualStyleBackColor = true;
-            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
-            // 
-            // frmClientes
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(783, 551);
-            this.Controls.Add(this.btnNuevo);
-            this.Controls.Add(this.dgclientes);
-            this.Controls.Add(this.txtemail);
-            this.Controls.Add(this.lblemail);
-            this.Controls.Add(this.txttelefono);
-            this.Controls.Add(this.lbltelefono);
-            this.Controls.Add(this.txtdireccion);
-            this.Controls.Add(this.lbldireccion);
-            this.Controls.Add(this.btnsalir);
-            this.Controls.Add(this.btneliminar);
-            this.Controls.Add(this.txtnombre);
-            this.Controls.Add(this.lblnombre);
-            this.Controls.Add(this.txtrfc);
-            this.Controls.Add(this.lblrfc);
-            this.Controls.Add(this.btnguardar);
-            this.Controls.Add(this.txtcodigo);
-            this.Controls.Add(this.lblcodigo);
-            this.Name = "frmClientes";
-            this.Text = "frmClientes";
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.frmClientes_FormClosing);
-            this.Load += new System.EventHandler(this.frmClientes_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.dgclientes)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
 
+            this.ClientSize = new Size(1120, 700);
+            this.MinimumSize = new Size(1040, 660);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+
+            this.root = new TableLayoutPanel();
+            this.root.Dock = DockStyle.Fill;
+            this.root.BackColor = Color.Transparent;
+            this.root.ColumnCount = 2;
+            this.root.RowCount = 1;
+            this.root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 382F));
+            this.root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.root.Padding = new Padding(0);
+
+            this.cardFormulario = new UiCard();
+            this.cardFormulario.Dock = DockStyle.Fill;
+            this.cardFormulario.Padding = new Padding(22);
+            this.cardFormulario.Margin = new Padding(0, 0, 16, 0);
+
+            this.formLayout = new TableLayoutPanel();
+            this.formLayout.Dock = DockStyle.Fill;
+            this.formLayout.BackColor = Color.Transparent;
+            this.formLayout.ColumnCount = 1;
+            this.formLayout.RowCount = 20;
+            this.formLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.formLayout.RowStyles.Clear();
+            for (int i = 0; i < 20; i++)
+                this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles[2] = new RowStyle(SizeType.Absolute, 12F);
+            this.formLayout.RowStyles[5] = new RowStyle(SizeType.Absolute, 8F);
+            this.formLayout.RowStyles[8] = new RowStyle(SizeType.Absolute, 8F);
+            this.formLayout.RowStyles[11] = new RowStyle(SizeType.Absolute, 8F);
+            this.formLayout.RowStyles[14] = new RowStyle(SizeType.Absolute, 8F);
+            this.formLayout.RowStyles[17] = new RowStyle(SizeType.Absolute, 24F);
+            this.formLayout.RowStyles[18] = new RowStyle(SizeType.Percent, 100F);
+            this.formLayout.RowStyles[19] = new RowStyle(SizeType.Absolute, 92F);
+
+            this.lblFormTitulo = Ui.Seccion("Datos del cliente");
+            this.lblFormTitulo.Margin = new Padding(0);
+            this.lblFormSub = Ui.Subtitulo("Completa la información para guardar el registro.");
+            this.lblFormSub.Margin = new Padding(0, 4, 0, 0);
+
+            this.txtrfc = this.CrearCampo("RFC");
+            this.txtnombre = this.CrearCampo("Nombre completo");
+            this.txtdireccion = this.CrearCampo("Dirección");
+            this.txttelefono = this.CrearCampo("Teléfono");
+            this.txtemail = this.CrearCampo("Correo electrónico");
+            this.txtrfc.TabIndex = 0;
+            this.txtnombre.TabIndex = 1;
+            this.txtdireccion.TabIndex = 2;
+            this.txttelefono.TabIndex = 3;
+            this.txtemail.TabIndex = 4;
+            this.txtrfc.Inner.CharacterCasing = CharacterCasing.Upper;
+
+            this.lblError = new Label();
+            this.lblError.AutoSize = false;
+            this.lblError.Dock = DockStyle.Fill;
+            this.lblError.Font = Theme.Pequena;
+            this.lblError.ForeColor = Theme.PeligroTexto;
+            this.lblError.BackColor = Color.Transparent;
+            this.lblError.Margin = new Padding(0, 2, 0, 0);
+            this.lblError.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblError.Visible = false;
+
+            this.acciones = new TableLayoutPanel();
+            this.acciones.Dock = DockStyle.Fill;
+            this.acciones.BackColor = Color.Transparent;
+            this.acciones.ColumnCount = 3;
+            this.acciones.RowCount = 2;
+            for (int i = 0; i < 3; i++)
+                this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+            this.btnNuevo = this.CrearBoton("Nuevo", UiButtonKind.Accent, Icons.Agregar, 5);
+            this.btnGuardar = this.CrearBoton("Guardar", UiButtonKind.Primary, Icons.Guardar, 6);
+            this.btnCancelar = this.CrearBoton("Cancelar", UiButtonKind.Outline, Icons.Cancelar, 7);
+            this.btnEditar = this.CrearBoton("Editar", UiButtonKind.Outline, Icons.Editar, 8);
+            this.btnEliminar = this.CrearBoton("Eliminar", UiButtonKind.Danger, Icons.Eliminar, 9);
+
+            this.acciones.Controls.Add(this.btnNuevo, 0, 0);
+            this.acciones.Controls.Add(this.btnGuardar, 1, 0);
+            this.acciones.Controls.Add(this.btnCancelar, 2, 0);
+            this.acciones.Controls.Add(this.btnEditar, 0, 1);
+            this.acciones.Controls.Add(this.btnEliminar, 1, 1);
+
+            this.formLayout.Controls.Add(this.lblFormTitulo, 0, 0);
+            this.formLayout.Controls.Add(this.lblFormSub, 0, 1);
+            this.AgregarCampo(this.formLayout, "RFC", this.txtrfc, 3, 4);
+            this.AgregarCampo(this.formLayout, "Nombre completo", this.txtnombre, 6, 7);
+            this.AgregarCampo(this.formLayout, "Dirección", this.txtdireccion, 9, 10);
+            this.AgregarCampo(this.formLayout, "Teléfono", this.txttelefono, 12, 13);
+            this.formLayout.Controls.Add(this.CrearEtiqueta("Correo electrónico"), 0, 15);
+            this.txtemail.Margin = new Padding(0, 0, 0, 8);
+            this.formLayout.Controls.Add(this.txtemail, 0, 16);
+            this.formLayout.Controls.Add(this.lblError, 0, 17);
+            this.formLayout.Controls.Add(this.acciones, 0, 19);
+
+            this.cardFormulario.Controls.Add(this.formLayout);
+
+            this.cardGrid = new UiCard();
+            this.cardGrid.Dock = DockStyle.Fill;
+            this.cardGrid.Padding = new Padding(18);
+
+            this.gridLayout = new TableLayoutPanel();
+            this.gridLayout.Dock = DockStyle.Fill;
+            this.gridLayout.BackColor = Color.Transparent;
+            this.gridLayout.ColumnCount = 1;
+            this.gridLayout.RowCount = 2;
+            this.gridLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.gridLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+            this.gridLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            this.gridHeader = new TableLayoutPanel();
+            this.gridHeader.Dock = DockStyle.Fill;
+            this.gridHeader.BackColor = Color.Transparent;
+            this.gridHeader.ColumnCount = 2;
+            this.gridHeader.RowCount = 1;
+            this.gridHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.gridHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250F));
+
+            this.lblGridTitulo = new Label();
+            this.lblGridTitulo.Dock = DockStyle.Fill;
+            this.lblGridTitulo.Font = Theme.Seccion;
+            this.lblGridTitulo.ForeColor = Theme.Texto;
+            this.lblGridTitulo.BackColor = Color.Transparent;
+            this.lblGridTitulo.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblGridTitulo.Text = "Clientes registrados";
+
+            this.txtbuscar = new UiTextBox();
+            this.txtbuscar.Dock = DockStyle.Fill;
+            this.txtbuscar.Margin = new Padding(0, 2, 0, 4);
+            this.txtbuscar.PlaceholderText = "Buscar cliente...";
+            this.txtbuscar.IconGlyph = Icons.Buscar;
+            this.txtbuscar.TabIndex = 0;
+            this.txtbuscar.TextChanged += new EventHandler(this.txtbuscar_TextChanged);
+
+            this.gridHeader.Controls.Add(this.lblGridTitulo, 0, 0);
+            this.gridHeader.Controls.Add(this.txtbuscar, 1, 0);
+
+            this.dgclientes = new DataGridView();
+            this.dgclientes.Dock = DockStyle.Fill;
+            this.dgclientes.Margin = new Padding(0, 10, 0, 0);
+            this.dgclientes.TabIndex = 1;
+            this.dgclientes.SelectionChanged += new EventHandler(this.dgclientes_SelectionChanged);
+
+            this.gridLayout.Controls.Add(this.gridHeader, 0, 0);
+            this.gridLayout.Controls.Add(this.dgclientes, 0, 1);
+            this.cardGrid.Controls.Add(this.gridLayout);
+
+            this.root.Controls.Add(this.cardFormulario, 0, 0);
+            this.root.Controls.Add(this.cardGrid, 1, 0);
+            this.Content.Controls.Add(this.root);
+
+            this.txtrfc.KeyPress += new KeyPressEventHandler(this.txtrfc_KeyPress);
+            this.txtnombre.KeyPress += new KeyPressEventHandler(this.txtnombre_KeyPress);
+            this.txtdireccion.KeyPress += new KeyPressEventHandler(this.txtdireccion_KeyPress);
+            this.txttelefono.KeyPress += new KeyPressEventHandler(this.txttelefono_KeyPress);
+            this.txtemail.KeyPress += new KeyPressEventHandler(this.txtemail_KeyPress);
+            this.btnNuevo.Click += new EventHandler(this.btnNuevo_Click);
+            this.btnGuardar.Click += new EventHandler(this.btnGuardar_Click);
+            this.btnCancelar.Click += new EventHandler(this.btnCancelar_Click);
+            this.btnEditar.Click += new EventHandler(this.btnEditar_Click);
+            this.btnEliminar.Click += new EventHandler(this.btnEliminar_Click);
+            this.Load += new EventHandler(this.frmClientes_Load);
+            this.FormClosing += new FormClosingEventHandler(this.frmClientes_FormClosing);
+
+            this.ResumeLayout(false);
         }
 
-        #endregion
+        private Label CrearEtiqueta(string texto)
+        {
+            Label etiqueta = Ui.Etiqueta(texto);
+            etiqueta.Margin = new Padding(0, 0, 0, 4);
+            return etiqueta;
+        }
 
-        private System.Windows.Forms.Label lblcodigo;
-        private System.Windows.Forms.TextBox txtcodigo;
-        private System.Windows.Forms.Button btnguardar;
-        private System.Windows.Forms.TextBox txtrfc;
-        private System.Windows.Forms.Label lblrfc;
-        private System.Windows.Forms.Button btneliminar;
-        private System.Windows.Forms.TextBox txtnombre;
-        private System.Windows.Forms.Label lblnombre;
-        private System.Windows.Forms.Button btnsalir;
-        private System.Windows.Forms.TextBox txtemail;
-        private System.Windows.Forms.Label lblemail;
-        private System.Windows.Forms.TextBox txttelefono;
-        private System.Windows.Forms.Label lbltelefono;
-        private System.Windows.Forms.TextBox txtdireccion;
-        private System.Windows.Forms.Label lbldireccion;
-        private System.Windows.Forms.DataGridView dgclientes;
-        private System.Windows.Forms.Button btnNuevo;
+        private void AgregarCampo(TableLayoutPanel layout, string etiqueta, Control campo, int filaEtiqueta, int filaCampo)
+        {
+            layout.Controls.Add(this.CrearEtiqueta(etiqueta), 0, filaEtiqueta);
+            campo.Dock = DockStyle.Fill;
+            campo.Margin = new Padding(0, 0, 0, 8);
+            layout.Controls.Add(campo, 0, filaCampo);
+        }
+
+        private UiTextBox CrearCampo(string placeholder)
+        {
+            UiTextBox campo = new UiTextBox();
+            campo.PlaceholderText = placeholder;
+            campo.Dock = DockStyle.Fill;
+            return campo;
+        }
+
+        private UiButton CrearBoton(string texto, UiButtonKind kind, string icono, int tabIndex)
+        {
+            UiButton boton = new UiButton();
+            boton.Text = texto;
+            boton.Kind = kind;
+            boton.IconGlyph = icono;
+            boton.Dock = DockStyle.Fill;
+            boton.Margin = new Padding(3);
+            boton.TabIndex = tabIndex;
+            return boton;
+        }
+
+        private TableLayoutPanel root;
+        private TableLayoutPanel formLayout;
+        private TableLayoutPanel gridLayout;
+        private TableLayoutPanel gridHeader;
+        private TableLayoutPanel acciones;
+        private UiCard cardFormulario;
+        private UiCard cardGrid;
+        private Label lblFormTitulo;
+        private Label lblFormSub;
+        private Label lblError;
+        private Label lblGridTitulo;
+        private UiTextBox txtrfc;
+        private UiTextBox txtnombre;
+        private UiTextBox txtdireccion;
+        private UiTextBox txttelefono;
+        private UiTextBox txtemail;
+        private UiTextBox txtbuscar;
+        private DataGridView dgclientes;
+        private UiButton btnNuevo;
+        private UiButton btnGuardar;
+        private UiButton btnCancelar;
+        private UiButton btnEditar;
+        private UiButton btnEliminar;
     }
 }

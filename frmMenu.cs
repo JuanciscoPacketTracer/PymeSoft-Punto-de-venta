@@ -1,182 +1,299 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
-using System.IO;
 using System.Diagnostics;
-using desarrollofacil;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Windows.Forms;
+using PymeSoftJuan.UI;
+
 namespace PymeSoftJuan
 {
     public partial class frmMenu : Form
     {
         public string ingreso;
+        private string _nombre = "Usuario";
+        private string _rol = "OPERADOR";
+        private bool _navegando;
+
         public frmMenu(string login)
         {
             InitializeComponent();
             ingreso = login;
-        }
-        string[] cn = {"127.0.0.1","root","rootroot","bdpymes"};
-        private void catalogosToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void salirToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            Application.Exit();
-        }
-        private void clientesToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            frmClientes fc = new frmClientes(ingreso);
-            fc.Show();
-            this.Hide();
-        }
-
-        private void proveedoresToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            frmProveedores fc = new frmProveedores(ingreso);
-            fc.Show();
-            this.Hide();
-        }
-
-        private void artículosToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            frmArticulos fc = new frmArticulos(ingreso);
-            fc.Show();
-            this.Hide();
-        }
-
-        private void usuariosToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            frmUsuarios fc = new frmUsuarios(ingreso);
-            fc.Show();
-            this.Hide();
+            FormClosed += delegate { if (!_navegando) Application.Exit(); };
         }
 
         private void frmMenu_Load(object sender, EventArgs e)
         {
-            miclase c = new miclase();
-            DataTable dt = c.Desplegar("SELECT RolUsua from usuarios where IdUsu= '" + ingreso + "'");
-            if (dt.Rows[0]["RolUsua"].ToString() == "OPERADOR")
+            CultureInfo cultura = CultureInfo.GetCultureInfo("es-MX");
+            lblFecha.Text = DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", cultura);
+            CargarUsuario();
+            AplicarPermisos();
+            CargarResumen();
+        }
+
+        private void CargarUsuario()
+        {
+            DataTable tabla = new miclase().Desplegar(
+                "SELECT NombUsua, RolUsua FROM usuarios WHERE IdUsu='" + ingreso.Replace("'", "''") + "'");
+
+            if (tabla != null && tabla.Rows.Count > 0)
             {
-                usuariosToolStripMenuItem.Visible = false;
-                clientesToolStripMenuItem.Visible = false;
-                proveedoresToolStripMenuItem.Visible = false;
-                artículosToolStripMenuItem.Visible = false;
+                _nombre = tabla.Rows[0]["NombUsua"].ToString();
+                _rol = tabla.Rows[0]["RolUsua"].ToString();
             }
-            else
-                if (dt.Rows[0]["RolUsua"].ToString() == "SUPERVISOR")
-                {
-                    usuariosToolStripMenuItem.Visible = false;
-                }
+
+            lblNombreUsuario.Text = _nombre;
+            lblRolUsuario.Text = _rol;
+            lblSaludo.Text = "Hola, " + PrimerNombre(_nombre);
+            lblIniciales.Text = Iniciales(_nombre);
         }
 
-        private void ventasToolStripMenuItem_Click(object sender, EventArgs e)
+        private static string PrimerNombre(string nombre)
         {
-            frmVentas fv = new frmVentas(ingreso);
-            fv.Show();
-            this.Hide();
+            if (string.IsNullOrWhiteSpace(nombre)) return "bienvenido";
+            string[] partes = nombre.Trim().Split(' ');
+            return partes[0];
         }
 
-        private void pagosOAbonosToolStripMenuItem_Click(object sender, EventArgs e)
+        private static string Iniciales(string nombre)
         {
-
+            if (string.IsNullOrWhiteSpace(nombre)) return "PS";
+            string[] partes = nombre.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (partes.Length == 1)
+                return partes[0].Substring(0, 1).ToUpperInvariant();
+            return (partes[0].Substring(0, 1) + partes[partes.Length - 1].Substring(0, 1)).ToUpperInvariant();
         }
 
-        private void menuStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        private void AplicarPermisos()
         {
-                    }
+            bool administrador = string.Equals(_rol, "ADMINISTRADOR", StringComparison.OrdinalIgnoreCase);
+            bool supervisor = string.Equals(_rol, "SUPERVISOR", StringComparison.OrdinalIgnoreCase);
+            bool operador = string.Equals(_rol, "OPERADOR", StringComparison.OrdinalIgnoreCase);
 
-        private void reportesToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
+            btnUsuarios.Visible = administrador;
+            cardUsuarios.Visible = administrador;
+            btnClientes.Visible = !operador;
+            cardClientes.Visible = !operador;
+            btnProveedores.Visible = !operador;
+            btnArticulos.Visible = !operador;
+            cardArticulos.Visible = !operador;
+            btnConfig.Visible = administrador || supervisor;
+            btnRespaldo.Visible = administrador || supervisor;
         }
 
-        private void calculadoraToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CargarResumen()
+        {
+            string hoy = DateTime.Now.ToString("dd/MM/yy");
+
+            lblVentasHoy.Text = Ui.Moneda(ConsultarDecimal(
+                "SELECT IFNULL(SUM(TotaTick),0) FROM encabezadoticket WHERE FechTick='" + hoy + "'"));
+            lblTicketsHoy.Text = ConsultarEntero(
+                "SELECT COUNT(*) FROM encabezadoticket WHERE FechTick='" + hoy + "'").ToString();
+            lblPorCobrar.Text = Ui.Moneda(ConsultarDecimal(
+                "SELECT IFNULL(SUM(CanDeu),0) FROM deudas"));
+            lblStockBajo.Text = ConsultarEntero(
+                "SELECT COUNT(*) FROM articulos WHERE ExisArti <= StocMinArti").ToString();
+        }
+
+        private decimal ConsultarDecimal(string sql)
+        {
+            DataTable tabla = new miclase().Desplegar(sql);
+            if (tabla == null || tabla.Rows.Count == 0 || tabla.Rows[0][0] == DBNull.Value)
+                return 0m;
+            return Convert.ToDecimal(tabla.Rows[0][0], CultureInfo.InvariantCulture);
+        }
+
+        private int ConsultarEntero(string sql)
+        {
+            DataTable tabla = new miclase().Desplegar(sql);
+            if (tabla == null || tabla.Rows.Count == 0 || tabla.Rows[0][0] == DBNull.Value)
+                return 0;
+            return Convert.ToInt32(tabla.Rows[0][0], CultureInfo.InvariantCulture);
+        }
+
+        private void btnInicio_Click(object sender, EventArgs e)
+        {
+            // El menú ya es el inicio; se deja el botón activo para orientación.
+        }
+
+        private void btnVentas_Click(object sender, EventArgs e)
+        {
+            AbrirVentas();
+        }
+
+        private void btnClientes_Click(object sender, EventArgs e)
+        {
+            AbrirClientes();
+        }
+
+        private void btnProveedores_Click(object sender, EventArgs e)
+        {
+            AbrirProveedores();
+        }
+
+        private void btnArticulos_Click(object sender, EventArgs e)
+        {
+            AbrirArticulos();
+        }
+
+        private void btnUsuarios_Click(object sender, EventArgs e)
+        {
+            AbrirUsuarios();
+        }
+
+        private void btnReportes_Click(object sender, EventArgs e)
+        {
+            AbrirReporteArticulos();
+        }
+
+        private void btnReporteClientes_Click(object sender, EventArgs e)
+        {
+            AbrirReporteClientes();
+        }
+
+        private void btnConfig_Click(object sender, EventArgs e)
+        {
+            FrmConfig configuracion = new FrmConfig(ingreso);
+            AbrirModulo(configuracion);
+        }
+
+        private void btnNuevaVenta_Click(object sender, EventArgs e)
+        {
+            AbrirVentas();
+        }
+
+        private void btnVerReportes_Click(object sender, EventArgs e)
+        {
+            AbrirReporteArticulos();
+        }
+
+        private void btnCalculadora_Click(object sender, EventArgs e)
         {
             try
             {
-                System.Diagnostics.Process.Start("Calc.exe");
-               
+                Process.Start("calc.exe");
             }
-             catch (Exception ex) 
+            catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                MessageBox.Show(this, ex.Message, "No se pudo abrir la calculadora",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
-        private void ConfiguraciónStripMenuItem_Click(object sender, EventArgs e)
-        {
-            FrmConfig fcc = new FrmConfig(ingreso);
-            fcc.Show();
-            this.Hide();
-        }
-
-        private void respaldarBaseDeDatosToolStripMenuItem_Click(object sender, EventArgs e)
+        private void btnRespaldo_Click(object sender, EventArgs e)
         {
             RespaldarBD();
         }
+
+        private void btnSalir_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+
+        private void AbrirModulo(Form modulo)
+        {
+            _navegando = true;
+            modulo.Show();
+            Close();
+        }
+
+        private void AbrirVentas()
+        {
+            frmVentas ventas = new frmVentas(ingreso);
+            AbrirModulo(ventas);
+        }
+
+        private void AbrirClientes()
+        {
+            frmClientes clientes = new frmClientes(ingreso);
+            AbrirModulo(clientes);
+        }
+
+        private void AbrirProveedores()
+        {
+            frmProveedores proveedores = new frmProveedores(ingreso);
+            AbrirModulo(proveedores);
+        }
+
+        private void AbrirArticulos()
+        {
+            frmArticulos articulos = new frmArticulos(ingreso);
+            AbrirModulo(articulos);
+        }
+
+        private void AbrirUsuarios()
+        {
+            frmUsuarios usuarios = new frmUsuarios(ingreso);
+            AbrirModulo(usuarios);
+        }
+
+        private void AbrirReporteArticulos()
+        {
+            frmRGA reporte = new frmRGA(ingreso);
+            AbrirModulo(reporte);
+        }
+
+        private void AbrirReporteClientes()
+        {
+            frmRGC reporte = new frmRGC(ingreso);
+            AbrirModulo(reporte);
+        }
+
         public void RespaldarBD()
         {
             try
             {
-                DateTime Time = DateTime.Now;
-                int year = Time.Year; int month = Time.Month;int day = Time.Day;
-                int hour = Time.Hour;int minute = Time.Minute;int second = Time.Second;int millisecond = Time.Millisecond;          
-                string server = ClsServidor.servidor;
-                string uid = ClsServidor.usuarioid;
-                string password = ClsServidor.claveid;
-                string database = ClsServidor.nombrebd;
-                if (!Directory.Exists("Barcodes"))
-                    System.IO.Directory.CreateDirectory("Barcodes");
-                string path;
-                if (!Directory.Exists("Respaldos"))
-                    System.IO.Directory.CreateDirectory("Respaldos");
-                path = "Respaldos\\Respaldo_" + year + "-" + month + "-" + day +
-            "-" + hour + "-" + minute + "-" + second + "-" + millisecond + ".sql";
-                StreamWriter file = new StreamWriter(path);
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = "mysqldump";
-                psi.RedirectStandardInput = false;
-                psi.RedirectStandardOutput = true;
-                // corrección opcion1: anteponer (--no-defaults)
-                // corrección opcion2:agregar en la seccion  [client] del my.ini la linea: (# no-beep)
-                psi.Arguments = string.Format(@" --no-defaults -u{0} -p{1} -h{2} {3}", uid, password, server, database);
-                psi.UseShellExecute = false;
-                Process process = Process.Start(psi);
-                string output;
-                output = process.StandardOutput.ReadToEnd();
-                file.WriteLine(output);
-                process.WaitForExit();
-                file.Close();
-                process.Close();
-                MessageBox.Show("Respaldo generado en:\n" + path, "Respaldo Realizado con exito", MessageBoxButtons.OK, MessageBoxIcon.Question);
+                DateTime ahora = DateTime.Now;
+                string marca = ahora.ToString("yyyy-MM-dd-HH-mm-ss-fff", CultureInfo.InvariantCulture);
+                string carpeta = Path.Combine(Application.StartupPath, "Respaldos");
+                if (!Directory.Exists(carpeta))
+                    Directory.CreateDirectory(carpeta);
+                string archivo = Path.Combine(carpeta, "Respaldo_" + marca + ".sql");
+
+                ProcessStartInfo inicio = new ProcessStartInfo();
+                inicio.FileName = "mysqldump";
+                inicio.RedirectStandardInput = false;
+                inicio.RedirectStandardOutput = true;
+                inicio.UseShellExecute = false;
+                inicio.CreateNoWindow = true;
+                inicio.Arguments = string.Format(" --no-defaults -u{0} -p{1} -h{2} {3}",
+                    ClsServidor.usuarioid, ClsServidor.claveid, ClsServidor.servidor, ClsServidor.nombrebd);
+
+                using (Process proceso = Process.Start(inicio))
+                using (StreamWriter salida = new StreamWriter(archivo))
+                {
+                    salida.WriteLine(proceso.StandardOutput.ReadToEnd());
+                    proceso.WaitForExit();
+                }
+
+                MessageBox.Show(this, "Respaldo generado en:\n" + archivo,
+                    "Respaldo realizado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Error al hacer el Respaldo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, "Error al hacer el respaldo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void reporteGeneralDeArtículosToolStripMenuItem_Click(object sender, EventArgs e)
+        protected override void OnKeyDown(KeyEventArgs e)
         {
-            bd.CreaDataSet(cn, "SELECT * from articulos", "rga.xml");
-            frmRGA RGA = new frmRGA(ingreso);
-            RGA.Show();
-            this.Hide();
+            if (e.KeyCode == Keys.F1)
+            {
+                AbrirVentas();
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.F5)
+            {
+                CargarResumen();
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                Application.Exit();
+            }
+            base.OnKeyDown(e);
         }
-
-        private void reporteToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            bd.CreaDataSet(cn, "SELECT * from clientes", "rgc.xml");
-            frmRGC RGC = new frmRGC(ingreso);
-            RGC.Show();
-            this.Hide();
-        }
-
     }
 }

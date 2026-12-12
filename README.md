@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Resources/PyMeSoftJuan_Punto_de_Venta.png" alt="Logo de PymeSoftJuan" width="120">
+  <img src="Resources/PyMeSoftJuan_Punto_de_Venta.png" alt="Logo de PymeSoft" width="120">
 </p>
 
-<h1 align="center">PymeSoftJuan · Punto de venta</h1>
+<h1 align="center">PymeSoft · Punto de venta</h1>
 
 <p align="center">
   Punto de venta de escritorio para pequeñas y medianas empresas: catálogos, ventas, tickets y la base para un módulo de KPIs que apoye la toma de decisiones.
@@ -16,6 +16,7 @@
 - [Estado del proyecto](#estado-del-proyecto)
 - [Contexto académico](#contexto-académico)
 - [Funcionalidades](#funcionalidades)
+- [Diseño de interfaz y experiencia de uso](#diseño-de-interfaz-y-experiencia-de-uso)
 - [Stack tecnológico](#stack-tecnológico)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Requisitos previos](#requisitos-previos)
@@ -32,7 +33,7 @@
 
 ## Descripción
 
-**PymeSoftJuan** es un sistema de punto de venta (POS) para PyMEs desarrollado en C# con Windows Forms y MySQL. Permite administrar los catálogos de la operación, registrar ventas de mostrador, generar tickets e imprimirlos, controlar existencias y llevar el crédito de los clientes.
+**PymeSoft** es un sistema de punto de venta (POS) para PyMEs desarrollado en C# con Windows Forms y MySQL. Permite administrar los catálogos de la operación, registrar ventas de mostrador, generar tickets e imprimirlos, controlar existencias y llevar el crédito de los clientes.
 
 El proyecto nació como un ejercicio académico y se retoma en 2026 con un alcance nuevo: **convertir los datos que ya genera el punto de venta en indicadores (KPIs) útiles para decidir** —qué se vende, cuánto margen deja, qué producto se está agotando, quién debe y cómo se comportan las ventas en el tiempo.
 
@@ -48,8 +49,8 @@ El proyecto nació como un ejercicio académico y se retoma en 2026 con un alcan
 | Punto de venta | Funcional | Carrito, IVA opcional, pago en efectivo o crédito |
 | Ticket e impresión | Funcional | Ticket angosto con logo; impresora configurada en código |
 | Respaldo de base de datos | Funcional | Genera un `.sql` en `Respaldos/` con `mysqldump` |
-| Reportes | En desarrollo | Formularios y dataset definidos, sin visor implementado |
-| Configuración | En desarrollo | Formulario esqueleto, sin lógica conectada |
+| Reportes | Funcional | Consulta de artículos y clientes con búsqueda, filtro y exportación CSV |
+| Configuración | Funcional | Consulta la conexión y permite probarla; la edición queda pendiente |
 | KPIs y tablero | Planeado | Alcance principal de la reactivación 2026 |
 | Pruebas automatizadas | No implementado | Sin proyecto de pruebas |
 
@@ -68,12 +69,13 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Venta a crédito.** Si el pago es menor al total, el saldo se acumula en la tabla `deudas`.
 - **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
-- **Reportes (base).** El menú genera archivos XML con la librería `desarrollofacil` y abre formularios de reporte.
+- **Reportes.** Reporte general de artículos (con filtro por proveedor) y de clientes, con búsqueda y exportación a CSV.
+- **Configuración.** Muestra los datos de conexión y permite comprobar la conexión a MySQL.
+- **Interfaz unificada.** Tema azul/amarillo pastel, controles redondeados, iconos, tarjetas y orden de tabulación explícito.
 
 ### Pendientes o incompletas
 
-- **Visor de reportes.** `frmRGA` y `frmRGC` son formularios vacíos; `rga.rdlc` es una plantilla sin tablas ni campos.
-- **Configuración.** `FrmConfig` muestra cajas de texto pero no guarda ni aplica la configuración.
+- **Edición de configuración.** La conexión se lee de `ClsServidor.cs`; todavía no se guarda desde la interfaz.
 - **KPIs.** No existe todavía un modelo analítico ni un tablero.
 - **Endurecimiento.** No hay consultas parametrizadas, hash de contraseñas, transacciones ni pruebas.
 
@@ -86,11 +88,65 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 | Plataforma | .NET Framework 4.0, compilación `x86` |
 | Base de datos | MySQL 5.7 o superior |
 | Conector | `MySql.Data` 6.5.4 (incluido en `lib/`) |
-| Reportes | RDLC y librería `desarrollofacil` (incluida en `lib/`) |
+| Reportes | Consultas SQL, `DataGridView` y exportación CSV; RDLC y `desarrollofacil` quedan como legado |
 | Impresión | `System.Drawing.Printing` (ticket de 80 mm) |
 | Control de versiones | Git |
 
-> **Compatibilidad con MySQL 8.** El conector incluido (`MySql.Data` 6.5.4) es anterior a `caching_sha2_password`. Si tu servidor MySQL 8 usa ese método de autenticación, la conexión fallará. Opciones: usar MySQL 5.7, crear el usuario con `mysql_native_password` (si tu versión lo permite) o actualizar el conector como parte del roadmap.
+## Diseño de interfaz y experiencia de uso
+
+La interfaz se rediseñó en 2026 con una identidad **azul y amarillo pastel**, superficies claras, controles redondeados e iconos de Segoe MDL2 Assets. La prioridad es que la operación diaria sea legible y rápida: jerarquía clara, acciones primarias visibles y estados deshabilitados explícitos.
+
+### Sistema de diseño
+
+| Archivo | Responsabilidad |
+|---|---|
+| `UI/Theme.cs` | Paleta semántica, tipografía y medidas; valores inmutables |
+| `UI/Icons.cs` | Glifos MDL2 centralizados para no repetir códigos |
+| `UI/Ui.cs` | Dibujo de esquinas redondeadas, tarjetas, grillas y formato de moneda |
+| `UI/UiPage.cs` | Shell común: encabezado, botón Volver, acciones y área de contenido |
+| `UI/Controls/UiButton.cs` | Botón redondeado con icono y estados normal, hover, presionado y deshabilitado |
+| `UI/Controls/UiTextBox.cs` | Campo con borde redondeado, icono, placeholder y foco visible |
+| `UI/Controls/UiComboBox.cs` | Combo con lista desplegable propia y el mismo lenguaje visual |
+| `UI/Controls/UiCard.cs` | Tarjeta con esquinas redondeadas y borde suave |
+| `UI/Controls/UiBadge.cs` | Etiquetas de estado (consulta, edición, folio) |
+| `UI/Controls/UiCheckBox.cs` | Casilla dibujada con el tema |
+
+La clase anterior `Estilos` concentraba colores y comportamiento en métodos estáticos y suscribía eventos anónimos a cada control. Eso impide quitar los manejadores, no cubre los estados deshabilitado/presionado y no resuelve la ubicación de los controles. El rediseño separa responsabilidades:
+
+- `Theme` contiene solo tokens (no lógica).
+- Cada control encapsula su dibujo y su estado.
+- `UiPage` y los contenedores `TableLayoutPanel`/`FlowLayoutPanel` resuelven posición y jerarquía.
+- Cada formulario declara su máquina de estados (`Ver`, `Nuevo`, `Editar`) y su orden de tabulación.
+
+### Paleta
+
+| Token | Color | Uso |
+|---|---|---|
+| Azul pastel | `#A8D8F5` | Acción primaria y acentos de navegación |
+| Amarillo pastel | `#FFE29A` | Acción secundaria y estados de edición |
+| Fondo | `#F5F9FD` | Fondo general |
+| Superficie | `#FFFFFF` | Tarjetas y campos |
+| Texto | `#20304A` | Texto principal |
+| Texto secundario | `#64748B` | Ayudas y etiquetas |
+| Peligro | `#F3A7A7` | Eliminar y advertencias |
+| Éxito | `#A7E3C4` | Confirmaciones y cambio |
+
+### ¿Por qué controles propios y no una librería?
+
+Se evaluaron alternativas como **Krypton Toolkit**, **ReaLTaiizor**, **Guna/Bunifu** y controles comerciales. Para este proyecto, que sigue en .NET Framework 4.0 y no usa NuGet, los controles propios evitan dependencias y licencias nuevas, y permiten controlar por completo el dibujo y los estados. Si el proyecto migra a .NET 8, conviene evaluar WPF con MahApps/MaterialDesign o una interfaz web.
+
+### Orden de tabulación y flujos
+
+| Pantalla | Orden principal | Estados de los botones |
+|---|---|---|
+| Acceso | Usuario → Contraseña → Ingresar | Ingresar se habilita cuando ambos campos tienen contenido |
+| Clientes y proveedores | RFC → Nombre → Dirección → Teléfono → Email → Guardar → Cancelar → búsqueda → grilla | Nuevo habilita campos y Guardar; Editar/Eliminar se habilitan al seleccionar una fila |
+| Artículos | Código → Descripción → precios → existencias → proveedor → acciones | El código solo se edita al crear; el mínimo debe ser menor al máximo; no se elimina un artículo con ventas |
+| Usuarios | Usuario → Contraseña → Rol → acciones | No se puede eliminar el usuario en sesión ni el último administrador |
+| Ventas | Cliente → Código → Cantidad → Agregar → carrito → IVA → Pago → Cobrar/Crédito | Cobrar se habilita cuando el pago cubre el total; Crédito solo para clientes que no son público general |
+| Reportes | Búsqueda → filtro → Actualizar → Exportar CSV → grilla | Exportar se habilita cuando hay filas |
+
+
 
 ## Estructura del repositorio
 
@@ -99,8 +155,14 @@ PymeSoftJuan/
 ├── db/
 │   └── bdpymes.sql              # Esquema + datos de demostración (sin datos reales)
 ├── lib/
-│   ├── desarrollofacil.dll      # Generación de datasets para reportes
+│   ├── desarrollofacil.dll      # Dependencia legado de reportes
 │   └── MySql.Data.dll           # Conector MySQL 6.5.4
+├── UI/                          # Sistema de diseño
+│   ├── Theme.cs                 # Tokens de color, tipografía y medidas
+│   ├── Icons.cs                 # Glifos MDL2
+│   ├── Ui.cs                    # Utilidades de dibujo y formato
+│   ├── UiPage.cs                # Shell de formularios
+│   └── Controls/                # Botones, campos, combos, tarjetas y badges
 ├── Properties/                  # AssemblyInfo, Resources y Settings
 ├── Resources/                   # Imágenes del proyecto y logo del ticket
 ├── ClsServidor.cs               # Datos de conexión usados por el respaldo
@@ -108,14 +170,14 @@ PymeSoftJuan/
 ├── miclase.cs                   # Acceso a datos y utilidades (conexión, SQL, folios)
 ├── Program.cs                   # Punto de entrada (abre FrmAcceso)
 ├── frmAcceso.cs                 # Inicio de sesión
-├── frmMenu.cs                   # Menú principal y respaldo de la base
+├── frmMenu.cs                   # Tablero principal y respaldo de la base
 ├── frmClientes.cs               # CRUD de clientes
 ├── frmProveedores.cs            # CRUD de proveedores
 ├── frmArticulos.cs              # CRUD de artículos
 ├── frmUsuarios.cs               # CRUD de usuarios y roles
 ├── FrmVentas.cs                 # Punto de venta, crédito e impresión
-├── frmRGA.cs / frmRGC.cs        # Formularios de reportes (en desarrollo)
-├── FrmConfig.cs                 # Configuración (en desarrollo)
+├── frmRGA.cs / frmRGC.cs        # Reportes de artículos y clientes
+├── FrmConfig.cs                 # Conexión y acerca de
 ├── rga.rdlc / rga.xsd           # Definición de reporte y dataset
 ├── PymeSoftJuan.csproj
 └── PymeSoftJuan.sln
@@ -246,13 +308,13 @@ Detalles relevantes del esquema actual:
 ## Flujo de venta
 
 1. El usuario inicia sesión en `FrmAcceso`; se consulta `usuarios` y se abre `frmMenu`.
-2. En **Ventas**, se elige o captura el cliente. El cliente `1` es **PÚBLICO EN GENERAL**.
-3. Se captura el código del artículo. El sistema valida existencia y descuenta la cantidad del inventario.
-4. Se indica la cantidad y se agrega el renglón al ticket.
-5. Al terminar la captura (tecla `Esc` en el código de producto) se calcula subtotal, IVA opcional y neto.
-6. Se captura el pago. Si el efectivo cubre el total, se calcula el cambio; si no, se ofrece cargar la diferencia a crédito (según el cliente).
-7. Al confirmar, se insertan `encabezadoticket` y `contenidoticket`, y se imprime el ticket.
-8. Si el formulario se cierra antes de confirmar, el sistema devuelve al inventario las cantidades capturadas.
+2. En **Ventas**, se elige al cliente. El cliente `1` es **PÚBLICO EN GENERAL**.
+3. Se captura el código del artículo y se presiona `Enter`. El sistema muestra descripción y precio, y valida la existencia.
+4. Se indica la cantidad y se presiona **Agregar**. El renglón aparece en el carrito; el inventario todavía no se descuenta.
+5. Se puede quitar un renglón, marcar **Incluir IVA (16 %)** y revisar subtotal, IVA y total.
+6. Se captura el pago. **Cobrar** se habilita cuando el pago cubre el total; si el cliente no es público general y el pago es menor, se habilita **Cargar a crédito**.
+7. Al confirmar, se insertan `encabezadoticket` y `contenidoticket`, se descuenta el inventario, se registra la deuda si aplica y se imprime el ticket.
+8. Si el formulario se cierra con artículos en el carrito, se pide confirmación; como el inventario se descuenta al cobrar, no hay ajustes que revertir.
 
 ## Roadmap 2026: KPIs
 
@@ -303,10 +365,11 @@ El objetivo es que el punto de venta no solo registre operaciones, sino que las 
 | Autenticación | Contraseñas en texto plano y comparación directa | Riesgo si se filtra la base |
 | Configuración | Credenciales fijas en `miclase.cs` y `ClsServidor.cs` | Difícil de desplegar y de proteger |
 | Integridad | Sin transacciones; venta, renglones e inventario se actualizan por separado | Datos inconsistentes ante un error |
-| Inventario | El stock se descuenta al capturar y se devuelve al cerrar el formulario | Frágil ante cierres inesperados |
+| Inventario | El stock se descuenta al cobrar, pero sin transacción con el ticket | inconsistencia si falla una parte del cobro |
 | Dinero | `float` en precios y totales | Errores de redondeo |
 | Fechas | `varchar` en lugar de tipos de fecha | Dificulta reportes y comparaciones |
-| Reportes | Formularios vacíos y RDLC sin contenido | Módulo incompleto |
+| Reportes | Consultas directas y CSV; sin tablero ni visor RDLC | Falta la capa analítica de KPIs |
+| Interfaz | Los diálogos de confirmación siguen siendo `MessageBox` nativos | Ruptura menor con la identidad visual |
 | Impresión | Impresora y datos de la tienda fijos en el código | Requiere recompilar para cambiar |
 | Arquitectura | Acceso a datos dentro de los formularios y conexión estática | Difícil de probar y mantener |
 | Pruebas | Sin pruebas unitarias ni de integración | Cambios con riesgo alto |
@@ -334,6 +397,11 @@ Cambios realizados al retomar el repositorio:
 - Se creó `db/bdpymes.sql` a partir del esquema original, con datos de demostración saneados.
 - Se verificó la compilación en `Debug|x86`.
 - Se ajustó el formato de fecha del ticket a `dd/MM/yy` para que quepa en `FechTick` (`varchar(8)`) y coincida con los datos históricos.
+- Se rediseñaron las diez pantallas con un sistema de diseño propio: `Theme`, controles redondeados, iconos MDL2, tarjetas y un shell común.
+- Se reemplazaron las cinco listas sincronizadas de Ventas por un carrito en `DataGridView` y se movió el descuento de inventario al momento de cobrar.
+- Se agregaron estados explícitos de botones en los catálogos (ver, nuevo, editar), validaciones y protecciones para no eliminar artículos con ventas, el usuario en sesión o el último administrador.
+- Se convirtieron los reportes en consultas con búsqueda, filtro y exportación CSV; Configuración ahora prueba la conexión a MySQL.
+- Se completó el orden de tabulación y se omitieron los campos de solo lectura del recorrido con Tab.
 
 ## Créditos
 
