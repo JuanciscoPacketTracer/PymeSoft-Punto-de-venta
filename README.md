@@ -96,6 +96,8 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 
 La interfaz se rediseñó en 2026 con una identidad **azul y amarillo pastel**, superficies claras, controles redondeados e iconos de Segoe MDL2 Assets. La prioridad es que la operación diaria sea legible y rápida: jerarquía clara, acciones primarias visibles y estados deshabilitados explícitos.
 
+> Para replicar este rediseño en otro proyecto de C#/WinForms, usa el playbook reutilizable: [docs/UI_REDESIGN_PLAYBOOK.md](docs/UI_REDESIGN_PLAYBOOK.md) (English + 中文).
+
 ### Sistema de diseño
 
 | Archivo | Responsabilidad |
