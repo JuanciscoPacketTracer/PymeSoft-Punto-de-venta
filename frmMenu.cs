@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
@@ -14,6 +15,8 @@ namespace PymeSoft
         public string ingreso;
         private string _nombre = "Usuario";
         private string _rol = "OPERADOR";
+        private string _rolNombre = "Operador";
+        private readonly HashSet<string> _permisos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private bool _navegando;
 
         public frmMenu(string login)
@@ -28,6 +31,7 @@ namespace PymeSoft
             CultureInfo cultura = CultureInfo.GetCultureInfo("es-MX");
             lblFecha.Text = DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", cultura);
             CargarUsuario();
+            CargarPermisos();
             AplicarPermisos();
             CargarResumen();
         }
@@ -35,18 +39,42 @@ namespace PymeSoft
         private void CargarUsuario()
         {
             DataTable tabla = new miclase().Desplegar(
-                "SELECT NombUsua, RolUsua FROM usuarios WHERE IdUsu='" + ingreso.Replace("'", "''") + "'");
+                "SELECT u.nombre_completo, r.codigo AS rol_codigo, r.nombre AS rol_nombre " +
+                "FROM usuarios u JOIN roles r ON r.id = u.rol_id " +
+                "WHERE u.id='" + ingreso.Replace("'", "''") + "' AND u.activo=1");
 
             if (tabla != null && tabla.Rows.Count > 0)
             {
-                _nombre = tabla.Rows[0]["NombUsua"].ToString();
-                _rol = tabla.Rows[0]["RolUsua"].ToString();
+                _nombre = tabla.Rows[0]["nombre_completo"].ToString();
+                _rol = tabla.Rows[0]["rol_codigo"].ToString();
+                _rolNombre = tabla.Rows[0]["rol_nombre"].ToString();
             }
 
             lblNombreUsuario.Text = _nombre;
-            lblRolUsuario.Text = _rol;
+            lblRolUsuario.Text = _rolNombre;
             lblSaludo.Text = "Hola, " + PrimerNombre(_nombre);
             lblIniciales.Text = Iniciales(_nombre);
+        }
+
+        private void CargarPermisos()
+        {
+            _permisos.Clear();
+            DataTable tabla = new miclase().Desplegar(
+                "SELECT p.codigo FROM permisos p " +
+                "JOIN rol_permisos rp ON rp.permiso_id = p.id " +
+                "JOIN usuarios u ON u.rol_id = rp.rol_id " +
+                "WHERE u.id='" + ingreso.Replace("'", "''") + "'");
+
+            if (tabla != null)
+            {
+                foreach (DataRow fila in tabla.Rows)
+                    _permisos.Add(fila["codigo"].ToString());
+            }
+        }
+
+        private bool TienePermiso(string codigo)
+        {
+            return _permisos.Contains(codigo);
         }
 
         private static string PrimerNombre(string nombre)
@@ -67,33 +95,46 @@ namespace PymeSoft
 
         private void AplicarPermisos()
         {
-            bool administrador = string.Equals(_rol, "ADMINISTRADOR", StringComparison.OrdinalIgnoreCase);
-            bool supervisor = string.Equals(_rol, "SUPERVISOR", StringComparison.OrdinalIgnoreCase);
-            bool operador = string.Equals(_rol, "OPERADOR", StringComparison.OrdinalIgnoreCase);
+            bool puedeVentas = TienePermiso("ventas.crear");
+            bool puedeClientes = TienePermiso("clientes.gestionar");
+            bool puedeProveedores = TienePermiso("proveedores.gestionar");
+            bool puedeInventario = TienePermiso("inventario.gestionar");
+            bool puedeUsuarios = TienePermiso("usuarios.gestionar");
+            bool puedeReportes = TienePermiso("reportes.ver");
+            bool puedeConfiguracion = TienePermiso("configuracion.gestionar");
+            bool puedeRespaldos = TienePermiso("respaldos.gestionar");
 
-            btnUsuarios.Visible = administrador;
-            cardUsuarios.Visible = administrador;
-            btnClientes.Visible = !operador;
-            cardClientes.Visible = !operador;
-            btnProveedores.Visible = !operador;
-            btnArticulos.Visible = !operador;
-            cardArticulos.Visible = !operador;
-            btnConfig.Visible = administrador || supervisor;
-            btnRespaldo.Visible = administrador || supervisor;
+            btnVentas.Visible = puedeVentas;
+            cardVentas.Visible = puedeVentas;
+            btnClientes.Visible = puedeClientes;
+            cardClientes.Visible = puedeClientes;
+            btnProveedores.Visible = puedeProveedores;
+            btnArticulos.Visible = puedeInventario;
+            cardArticulos.Visible = puedeInventario;
+            btnUsuarios.Visible = puedeUsuarios;
+            cardUsuarios.Visible = puedeUsuarios;
+            btnReportes.Visible = puedeReportes;
+            btnReporteClientes.Visible = puedeReportes;
+            btnConfig.Visible = puedeConfiguracion;
+            btnRespaldo.Visible = puedeRespaldos;
         }
 
         private void CargarResumen()
         {
-            string hoy = DateTime.Now.ToString("dd/MM/yy");
-
             lblVentasHoy.Text = Ui.Moneda(ConsultarDecimal(
-                "SELECT IFNULL(SUM(TotaTick),0) FROM encabezadoticket WHERE FechTick='" + hoy + "'"));
+                "SELECT COALESCE(SUM(v.total),0) FROM ventas v " +
+                "JOIN estados_venta e ON e.id = v.estado_id " +
+                "WHERE DATE(v.fecha_hora) = CURDATE() AND e.codigo <> 'CANCELADA'"));
             lblTicketsHoy.Text = ConsultarEntero(
-                "SELECT COUNT(*) FROM encabezadoticket WHERE FechTick='" + hoy + "'").ToString();
+                "SELECT COUNT(*) FROM ventas v " +
+                "JOIN estados_venta e ON e.id = v.estado_id " +
+                "WHERE DATE(v.fecha_hora) = CURDATE() AND e.codigo <> 'CANCELADA'").ToString();
             lblPorCobrar.Text = Ui.Moneda(ConsultarDecimal(
-                "SELECT IFNULL(SUM(CanDeu),0) FROM deudas"));
+                "SELECT COALESCE(SUM(cc.saldo),0) FROM cuentas_por_cobrar cc " +
+                "JOIN estados_cuenta ec ON ec.id = cc.estado_id " +
+                "WHERE ec.codigo = 'PENDIENTE'"));
             lblStockBajo.Text = ConsultarEntero(
-                "SELECT COUNT(*) FROM articulos WHERE ExisArti <= StocMinArti").ToString();
+                "SELECT COUNT(*) FROM presentaciones WHERE activo=1 AND stock_min > 0 AND stock <= stock_min").ToString();
         }
 
         private decimal ConsultarDecimal(string sql)

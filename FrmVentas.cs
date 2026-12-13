@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient;
 using PymeSoft.UI;
 using PymeSoft.UI.Controls;
 
@@ -12,6 +12,10 @@ namespace PymeSoft
     public partial class frmVentas : UiPage
     {
         public string ingreso;
+        /// <summary>
+        /// Solo para pruebas automatizadas: evita imprimir y mostrar el mensaje final.
+        /// </summary>
+        public static bool ModoPrueba = false;
 
         private sealed class ClienteItem
         {
@@ -28,12 +32,14 @@ namespace PymeSoft
         private DataTable _carrito;
         private UiBadge badgeFolio;
         private Label lblFechaHora;
-        private int _folio;
-        private int _articuloStock;
-        private int _articuloMinimo;
+        private string _folio = string.Empty;
+        private decimal _articuloStock;
+        private decimal _articuloMinimo;
+        private int _articuloPresentacionId;
         private string _articuloCodigo;
         private string _articuloDescripcion;
         private decimal _articuloPrecio;
+        private decimal _articuloCosto;
         private decimal _subtotal;
         private decimal _iva;
         private decimal _total;
@@ -65,21 +71,28 @@ namespace PymeSoft
         private void PrepararCarrito()
         {
             _carrito = new DataTable();
+            _carrito.Columns.Add("PresentacionId", typeof(int));
             _carrito.Columns.Add("Código", typeof(string));
             _carrito.Columns.Add("Descripción", typeof(string));
-            _carrito.Columns.Add("Cantidad", typeof(int));
+            _carrito.Columns.Add("Cantidad", typeof(decimal));
             _carrito.Columns.Add("Precio", typeof(decimal));
+            _carrito.Columns.Add("Costo", typeof(decimal));
             _carrito.Columns.Add("Total", typeof(decimal));
 
             dgCarrito.DataSource = _carrito;
             Ui.EstilizarGrid(dgCarrito);
+            if (dgCarrito.Columns.Contains("PresentacionId"))
+                dgCarrito.Columns["PresentacionId"].Visible = false;
+            if (dgCarrito.Columns.Contains("Costo"))
+                dgCarrito.Columns["Costo"].Visible = false;
             if (dgCarrito.Columns.Contains("Código"))
                 dgCarrito.Columns["Código"].FillWeight = 60;
             if (dgCarrito.Columns.Contains("Descripción"))
                 dgCarrito.Columns["Descripción"].FillWeight = 150;
             if (dgCarrito.Columns.Contains("Cantidad"))
             {
-                dgCarrito.Columns["Cantidad"].FillWeight = 55;
+                dgCarrito.Columns["Cantidad"].FillWeight = 60;
+                dgCarrito.Columns["Cantidad"].DefaultCellStyle.Format = "N3";
                 dgCarrito.Columns["Cantidad"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             }
             if (dgCarrito.Columns.Contains("Precio"))
@@ -108,15 +121,15 @@ namespace PymeSoft
             cbCliente.Items.Clear();
 
             DataTable clientes = new miclase().Desplegar(
-                "SELECT IdClie, NombClie, TeleClie FROM clientes ORDER BY IdClie");
+                "SELECT id, nombre, telefono FROM clientes WHERE activo=1 ORDER BY id");
             if (clientes != null)
             {
                 foreach (DataRow fila in clientes.Rows)
                 {
                     ClienteItem item = new ClienteItem();
-                    item.Id = Convert.ToInt32(fila["IdClie"]);
-                    item.Nombre = fila["NombClie"].ToString();
-                    item.Telefono = fila["TeleClie"].ToString();
+                    item.Id = Convert.ToInt32(fila["id"]);
+                    item.Nombre = fila["nombre"].ToString();
+                    item.Telefono = fila["telefono"].ToString();
                     cbCliente.Items.Add(item);
                 }
             }
@@ -160,14 +173,17 @@ namespace PymeSoft
             _articuloCodigo = null;
             _articuloDescripcion = null;
             _articuloPrecio = 0m;
-            _articuloStock = 0;
-            _articuloMinimo = 0;
+            _articuloCosto = 0m;
+            _articuloStock = 0m;
+            _articuloMinimo = 0m;
+            _articuloPresentacionId = 0;
             _subtotal = 0m;
             _iva = 0m;
             _total = 0m;
             _pago = 0m;
 
-            _folio = miclase.FolioSiguiente("IdEncaTick", "encabezadoticket");
+            int siguiente = miclase.FolioSiguiente("id", "ventas");
+            _folio = "V-" + siguiente.ToString("D6");
             badgeFolio.Text = "FOLIO " + _folio;
             lblFechaHora.Text = DateTime.Now.ToString("dd/MM/yy · HH:mm");
             lblAyudaCaptura.ForeColor = Theme.TextoTenue;
@@ -189,8 +205,10 @@ namespace PymeSoft
             }
 
             DataTable articulo = new miclase().Desplegar(
-                "SELECT DescArti, PrecVentArti, ExisArti, StocMinArti FROM articulos WHERE CodiArti='" +
-                codigo.Replace("'", "''") + "'");
+                "SELECT pr.id, CONCAT(p.nombre, ' · ', pr.nombre) AS descripcion, " +
+                "pr.precio_venta, pr.precio_compra, pr.stock, pr.stock_min " +
+                "FROM presentaciones pr JOIN productos p ON p.id = pr.producto_id " +
+                "WHERE pr.sku='" + codigo.Replace("'", "''") + "' AND pr.activo=1");
 
             if (articulo == null || articulo.Rows.Count == 0)
             {
@@ -200,11 +218,13 @@ namespace PymeSoft
             }
 
             DataRow fila = articulo.Rows[0];
+            _articuloPresentacionId = Convert.ToInt32(fila["id"]);
             _articuloCodigo = codigo;
-            _articuloDescripcion = fila["DescArti"].ToString();
-            _articuloPrecio = Convert.ToDecimal(fila["PrecVentArti"]);
-            _articuloStock = Convert.ToInt32(fila["ExisArti"]);
-            _articuloMinimo = Convert.ToInt32(fila["StocMinArti"]);
+            _articuloDescripcion = fila["descripcion"].ToString();
+            _articuloPrecio = Convert.ToDecimal(fila["precio_venta"]);
+            _articuloCosto = Convert.ToDecimal(fila["precio_compra"]);
+            _articuloStock = Convert.ToDecimal(fila["stock"]);
+            _articuloMinimo = Convert.ToDecimal(fila["stock_min"]);
 
             if (_articuloStock <= 0)
             {
@@ -231,8 +251,9 @@ namespace PymeSoft
                     return;
             }
 
-            int cantidad;
-            if (!int.TryParse(txtCantidad.Text, out cantidad) || cantidad <= 0)
+            decimal cantidad;
+            if (!decimal.TryParse(txtCantidad.Text, NumberStyles.Number,
+                CultureInfo.CurrentCulture, out cantidad) || cantidad <= 0)
             {
                 MostrarMensaje("La cantidad debe ser un número mayor a cero.", true);
                 txtCantidad.Focus();
@@ -242,7 +263,7 @@ namespace PymeSoft
 
             if (cantidad > _articuloStock)
             {
-                MostrarMensaje("Solo hay " + _articuloStock + " unidades disponibles.", true);
+                MostrarMensaje("Solo hay " + _articuloStock.ToString("0.###") + " disponibles.", true);
                 txtCantidad.Focus();
                 txtCantidad.SelectAll();
                 return;
@@ -260,7 +281,7 @@ namespace PymeSoft
 
             if (existente != null)
             {
-                int acumulada = Convert.ToInt32(existente["Cantidad"]) + cantidad;
+                decimal acumulada = Convert.ToDecimal(existente["Cantidad"]) + cantidad;
                 if (acumulada > _articuloStock)
                 {
                     MostrarMensaje("La cantidad en el carrito supera la existencia disponible.", true);
@@ -272,24 +293,29 @@ namespace PymeSoft
             else
             {
                 DataRow nueva = _carrito.NewRow();
+                nueva["PresentacionId"] = _articuloPresentacionId;
                 nueva["Código"] = _articuloCodigo;
                 nueva["Descripción"] = _articuloDescripcion;
                 nueva["Cantidad"] = cantidad;
                 nueva["Precio"] = _articuloPrecio;
+                nueva["Costo"] = _articuloCosto;
                 nueva["Total"] = cantidad * _articuloPrecio;
                 _carrito.Rows.Add(nueva);
             }
 
             if (_articuloStock - cantidad <= _articuloMinimo)
-                MostrarMensaje("Quedarán " + (_articuloStock - cantidad) + " unidades; el mínimo es " + _articuloMinimo + ".", true);
+                MostrarMensaje("Quedarán " + (_articuloStock - cantidad).ToString("0.###") +
+                    " unidades; el mínimo es " + _articuloMinimo.ToString("0.###") + ".", true);
             else
                 MostrarMensaje("Artículo agregado al carrito.", false);
 
             _articuloCodigo = null;
             _articuloDescripcion = null;
             _articuloPrecio = 0m;
-            _articuloStock = 0;
-            _articuloMinimo = 0;
+            _articuloCosto = 0m;
+            _articuloStock = 0m;
+            _articuloMinimo = 0m;
+            _articuloPresentacionId = 0;
             txtCodigo.Clear();
             txtDescripcion.Clear();
             txtPrecio.Clear();
@@ -382,7 +408,7 @@ namespace PymeSoft
 
         private void txtCantidad_KeyPress(object sender, KeyPressEventArgs e)
         {
-            miclase.SoloNumeros(e);
+            miclase.SoloNumerosPD(e);
             if (e.KeyChar == 13)
             {
                 AgregarProducto();
@@ -479,6 +505,12 @@ namespace PymeSoft
             }
 
             decimal saldo = _total - _pago;
+            if (ModoPrueba)
+            {
+                RegistrarVenta(true);
+                return;
+            }
+
             DialogResult respuesta = MessageBox.Show(this,
                 "Se cargarán " + Ui.Moneda(saldo) + " a la cuenta del cliente. ¿Continuar?",
                 "Venta a crédito", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -505,61 +537,161 @@ namespace PymeSoft
                 return;
             }
 
-            string fecha = DateTime.Now.ToString("dd/MM/yy");
-            string hora = DateTime.Now.ToString("HH:mm");
             decimal cambio = credito ? 0m : _pago - _total;
             decimal saldo = credito ? _total - _pago : 0m;
-            miclase datos = new miclase();
+            string folioFinal = string.Empty;
 
-            datos.Ejecutar(
-                "INSERT INTO encabezadoticket VALUES('" + _folio + "','" +
-                _total.ToString("0.00", CultureInfo.InvariantCulture) + "','" +
-                _pago.ToString("0.00", CultureInfo.InvariantCulture) + "','" +
-                cambio.ToString("0.00", CultureInfo.InvariantCulture) + "','" +
-                fecha + "','" + hora + "','" + cliente.Id + "','" + ingreso + "')");
-
-            foreach (DataRow fila in _carrito.Rows)
+            using (MySqlConnection conexion = new MySqlConnection(miclase.conexion))
             {
-                int contenido = miclase.FolioSiguiente("IdContTick", "contenidoticket");
-                string codigo = Convert.ToString(fila["Código"]).Replace("'", "''");
-                int cantidad = Convert.ToInt32(fila["Cantidad"]);
-                decimal totalLinea = Convert.ToDecimal(fila["Total"]);
+                conexion.Open();
+                using (MySqlTransaction transaccion = conexion.BeginTransaction())
+                {
+                    try
+                    {
+                        int estado = credito ? 2 : 1;
+                        int ventaId;
+                        using (MySqlCommand comando = new MySqlCommand(
+                            "INSERT INTO ventas (folio, cliente_id, usuario_id, fecha_hora, subtotal, iva, total, estado_id, metodo_pago_id, notas) " +
+                            "VALUES(NULL, @cliente, @usuario, NOW(), @subtotal, @iva, @total, @estado, 1, NULL)",
+                            conexion, transaccion))
+                        {
+                            comando.Parameters.AddWithValue("@cliente", cliente.Id);
+                            comando.Parameters.AddWithValue("@usuario", Convert.ToInt32(ingreso));
+                            comando.Parameters.AddWithValue("@subtotal", _subtotal);
+                            comando.Parameters.AddWithValue("@iva", _iva);
+                            comando.Parameters.AddWithValue("@total", _total);
+                            comando.Parameters.AddWithValue("@estado", estado);
+                            comando.ExecuteNonQuery();
+                        }
 
-                datos.Ejecutar(
-                    "INSERT INTO contenidoticket VALUES('" + contenido + "','" + cantidad + "','" +
-                    totalLinea.ToString("0.00", CultureInfo.InvariantCulture) + "','" +
-                    codigo + "','" + _folio + "')");
+                        using (MySqlCommand comando = new MySqlCommand(
+                            "SELECT LAST_INSERT_ID()", conexion, transaccion))
+                        {
+                            ventaId = Convert.ToInt32(comando.ExecuteScalar());
+                        }
 
-                datos.Ejecutar(
-                    "UPDATE articulos SET ExisArti=ExisArti-" + cantidad +
-                    " WHERE CodiArti='" + codigo + "'");
+                        folioFinal = "V-" + ventaId.ToString("D6");
+                        using (MySqlCommand comando = new MySqlCommand(
+                            "UPDATE ventas SET folio=@folio WHERE id=@id", conexion, transaccion))
+                        {
+                            comando.Parameters.AddWithValue("@folio", folioFinal);
+                            comando.Parameters.AddWithValue("@id", ventaId);
+                            comando.ExecuteNonQuery();
+                        }
+
+                        foreach (DataRow fila in _carrito.Rows)
+                        {
+                            int presentacionId = Convert.ToInt32(fila["PresentacionId"]);
+                            decimal cantidad = Convert.ToDecimal(fila["Cantidad"]);
+                            decimal precio = Convert.ToDecimal(fila["Precio"]);
+                            decimal costo = Convert.ToDecimal(fila["Costo"]);
+                            decimal totalLinea = Convert.ToDecimal(fila["Total"]);
+                            string descripcion = Convert.ToString(fila["Descripción"]);
+                            decimal stockAnterior;
+                            decimal stockNuevo;
+
+                            using (MySqlCommand comando = new MySqlCommand(
+                                "SELECT stock FROM presentaciones WHERE id=@id FOR UPDATE", conexion, transaccion))
+                            {
+                                comando.Parameters.AddWithValue("@id", presentacionId);
+                                stockAnterior = Convert.ToDecimal(comando.ExecuteScalar());
+                            }
+
+                            if (stockAnterior < cantidad)
+                                throw new InvalidOperationException("No hay existencia suficiente de " + descripcion + ".");
+
+                            stockNuevo = stockAnterior - cantidad;
+                            using (MySqlCommand comando = new MySqlCommand(
+                                "UPDATE presentaciones SET stock=@stock WHERE id=@id", conexion, transaccion))
+                            {
+                                comando.Parameters.AddWithValue("@stock", stockNuevo);
+                                comando.Parameters.AddWithValue("@id", presentacionId);
+                                comando.ExecuteNonQuery();
+                            }
+
+                            using (MySqlCommand comando = new MySqlCommand(
+                                "INSERT INTO venta_detalles (venta_id, presentacion_id, descripcion, cantidad, " +
+                                "precio_unitario, costo_unitario, descuento, subtotal) " +
+                                "VALUES(@venta, @presentacion, @descripcion, @cantidad, @precio, @costo, 0, @subtotal)",
+                                conexion, transaccion))
+                            {
+                                comando.Parameters.AddWithValue("@venta", ventaId);
+                                comando.Parameters.AddWithValue("@presentacion", presentacionId);
+                                comando.Parameters.AddWithValue("@descripcion", descripcion);
+                                comando.Parameters.AddWithValue("@cantidad", cantidad);
+                                comando.Parameters.AddWithValue("@precio", precio);
+                                comando.Parameters.AddWithValue("@costo", costo);
+                                comando.Parameters.AddWithValue("@subtotal", totalLinea);
+                                comando.ExecuteNonQuery();
+                            }
+
+                            using (MySqlCommand comando = new MySqlCommand(
+                                "INSERT INTO movimientos_inventario (presentacion_id, tipo_id, cantidad, stock_anterior, " +
+                                "stock_nuevo, motivo, referencia, usuario_id) " +
+                                "VALUES(@presentacion, 4, @cantidad, @anterior, @nuevo, 'Venta', @folio, @usuario)",
+                                conexion, transaccion))
+                            {
+                                comando.Parameters.AddWithValue("@presentacion", presentacionId);
+                                comando.Parameters.AddWithValue("@cantidad", cantidad);
+                                comando.Parameters.AddWithValue("@anterior", stockAnterior);
+                                comando.Parameters.AddWithValue("@nuevo", stockNuevo);
+                                comando.Parameters.AddWithValue("@folio", folioFinal);
+                                comando.Parameters.AddWithValue("@usuario", Convert.ToInt32(ingreso));
+                                comando.ExecuteNonQuery();
+                            }
+                        }
+
+                        if (_pago > 0)
+                        {
+                            using (MySqlCommand comando = new MySqlCommand(
+                                "INSERT INTO pagos_venta (venta_id, metodo_pago_id, monto, referencia, fecha_hora, usuario_id) " +
+                                "VALUES(@venta, 1, @monto, NULL, NOW(), @usuario)", conexion, transaccion))
+                            {
+                                comando.Parameters.AddWithValue("@venta", ventaId);
+                                comando.Parameters.AddWithValue("@monto", _pago);
+                                comando.Parameters.AddWithValue("@usuario", Convert.ToInt32(ingreso));
+                                comando.ExecuteNonQuery();
+                            }
+                        }
+
+                        if (credito && saldo > 0)
+                        {
+                            using (MySqlCommand comando = new MySqlCommand(
+                                "INSERT INTO cuentas_por_cobrar (cliente_id, venta_id, monto_original, saldo, " +
+                                "fecha_vencimiento, estado_id) VALUES(@cliente, @venta, @total, @saldo, NULL, 1)",
+                                conexion, transaccion))
+                            {
+                                comando.Parameters.AddWithValue("@cliente", cliente.Id);
+                                comando.Parameters.AddWithValue("@venta", ventaId);
+                                comando.Parameters.AddWithValue("@total", _total);
+                                comando.Parameters.AddWithValue("@saldo", saldo);
+                                comando.ExecuteNonQuery();
+                            }
+                        }
+
+                        transaccion.Commit();
+                        _folio = folioFinal;
+                    }
+                    catch (Exception ex)
+                    {
+                        transaccion.Rollback();
+                        if (!ModoPrueba)
+                        {
+                            MessageBox.Show(this, "No se pudo registrar la venta.\n" + ex.Message,
+                                "Ventas", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                        return;
+                    }
+                }
             }
 
-            if (credito && saldo > 0)
+            if (!ModoPrueba)
             {
-                DataTable deuda = datos.Desplegar(
-                    "SELECT CanDeu FROM deudas WHERE clientes_IdClie='" + cliente.Id + "'");
-                if (deuda != null && deuda.Rows.Count > 0)
-                {
-                    decimal actual = Convert.ToDecimal(deuda.Rows[0]["CanDeu"]);
-                    datos.Ejecutar(
-                        "UPDATE deudas SET CanDeu='" +
-                        (actual + saldo).ToString("0.00", CultureInfo.InvariantCulture) +
-                        "' WHERE clientes_IdClie='" + cliente.Id + "'");
-                }
-                else
-                {
-                    datos.Ejecutar(
-                        "INSERT INTO deudas VALUES('" +
-                        saldo.ToString("0.00", CultureInfo.InvariantCulture) + "','" + cliente.Id + "')");
-                }
+                ImprimirTicket(credito, saldo);
+                MessageBox.Show(this, "La venta " + _folio + " se registró correctamente.", "Ventas",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
-            ImprimirTicket(credito, saldo);
-            MessageBox.Show(this, "La venta se registró correctamente.", "Ventas",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-            NuevaVenta();
-        }
+            NuevaVenta();        }
 
         private void ImprimirTicket(bool credito, decimal saldo)
         {
@@ -567,9 +699,9 @@ namespace PymeSoft
             {
                 miclase datos = new miclase();
                 DataTable usuario = datos.Desplegar(
-                    "SELECT NombUsua FROM usuarios WHERE IdUsu='" + ingreso + "'");
+                    "SELECT nombre_completo FROM usuarios WHERE id='" + ingreso + "'");
                 string atendido = (usuario != null && usuario.Rows.Count > 0)
-                    ? usuario.Rows[0]["NombUsua"].ToString()
+                    ? usuario.Rows[0]["nombre_completo"].ToString()
                     : "Usuario";
 
                 ClsTicket ticket = new ClsTicket();
@@ -593,7 +725,7 @@ namespace PymeSoft
 
                 foreach (DataRow fila in _carrito.Rows)
                 {
-                    ticket.AddItem(Convert.ToString(fila["Cantidad"]),
+                    ticket.AddItem(Convert.ToDecimal(fila["Cantidad"]).ToString("0.###"),
                         Convert.ToString(fila["Descripción"]),
                         Ui.Moneda(Convert.ToDecimal(fila["Total"])));
                 }

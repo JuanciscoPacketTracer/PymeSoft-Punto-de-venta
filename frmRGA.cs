@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
@@ -36,11 +36,11 @@ namespace PymeSoft
             cbProveedor.Items.Add("Todos los proveedores");
 
             DataTable proveedores = new miclase().Desplegar(
-                "SELECT NombProv FROM proveedores ORDER BY NombProv");
+                "SELECT nombre FROM proveedores WHERE activo=1 ORDER BY nombre");
             if (proveedores != null)
             {
                 foreach (DataRow fila in proveedores.Rows)
-                    cbProveedor.Items.Add(fila["NombProv"].ToString());
+                    cbProveedor.Items.Add(fila["nombre"].ToString());
             }
             cbProveedor.SelectedIndex = 0;
             _cargando = false;
@@ -50,10 +50,11 @@ namespace PymeSoft
         {
             _cargando = true;
             _tabla = new miclase().Desplegar(
-                "SELECT CodiArti as Código, DescArti as Descripción, PrecCompArti as Compra, " +
-                "PrecVentArti as Venta, ExisArti as Existencia, StocMinArti as Mínimo, " +
-                "StocMaxArti as Máximo, NombProv as Proveedor " +
-                "FROM articulos, proveedores WHERE proveedores_IdProv=IdProv ORDER BY DescArti");
+                "SELECT sku AS Código, CONCAT(producto, ' · ', presentacion) AS Descripción, " +
+                "precio_compra AS Compra, precio_venta AS Venta, stock AS Existencia, " +
+                "stock_min AS Mínimo, stock_max AS Máximo, proveedor AS Proveedor, " +
+                "categoria AS Categoría, unidad AS Unidad " +
+                "FROM v_inventario WHERE activo=1 ORDER BY producto, presentacion");
             dgReporte.DataSource = _tabla;
             Ui.EstilizarGrid(dgReporte);
 
@@ -78,7 +79,11 @@ namespace PymeSoft
             if (dgReporte.Columns.Contains("Máximo"))
                 dgReporte.Columns["Máximo"].FillWeight = 55;
             if (dgReporte.Columns.Contains("Proveedor"))
-                dgReporte.Columns["Proveedor"].FillWeight = 110;
+                dgReporte.Columns["Proveedor"].FillWeight = 105;
+            if (dgReporte.Columns.Contains("Categoría"))
+                dgReporte.Columns["Categoría"].FillWeight = 90;
+            if (dgReporte.Columns.Contains("Unidad"))
+                dgReporte.Columns["Unidad"].FillWeight = 55;
 
             dgReporte.ClearSelection();
             _cargando = false;
@@ -98,7 +103,8 @@ namespace PymeSoft
             {
                 string busqueda = "(Convert([Código], 'System.String') LIKE '%" + texto + "%' OR " +
                                   "Convert([Descripción], 'System.String') LIKE '%" + texto + "%' OR " +
-                                  "Convert([Proveedor], 'System.String') LIKE '%" + texto + "%')";
+                                  "Convert([Proveedor], 'System.String') LIKE '%" + texto + "%' OR " +
+                                  "Convert([Categoría], 'System.String') LIKE '%" + texto + "%')";
                 filtro = filtro.Length > 0 ? filtro + " AND " + busqueda : busqueda;
             }
 

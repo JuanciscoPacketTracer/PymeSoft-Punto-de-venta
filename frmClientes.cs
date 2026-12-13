@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
@@ -44,8 +44,8 @@ namespace PymeSoft
             _cargando = true;
             miclase datos = new miclase();
             dgclientes.DataSource = datos.Desplegar(
-                "SELECT IdClie as ID, RFCClie as RFC, NombClie as Nombre, DireClie as Dirección, " +
-                "TeleClie as Teléfono, EmaiClie as Email FROM clientes ORDER BY NombClie");
+                "SELECT id AS ID, rfc AS RFC, nombre AS Nombre, direccion AS Dirección, " +
+                "telefono AS Teléfono, email AS Email FROM clientes WHERE activo=1 ORDER BY nombre");
             Ui.EstilizarGrid(dgclientes);
             if (dgclientes.Columns.Contains("Dirección"))
                 dgclientes.Columns["Dirección"].Visible = false;
@@ -161,7 +161,7 @@ namespace PymeSoft
             if (_modo == Modo.Nuevo)
             {
                 DataTable existente = datos.Desplegar(
-                    "SELECT IdClie FROM clientes WHERE RFCClie='" + rfc + "'");
+                    "SELECT id FROM clientes WHERE rfc='" + rfc + "' AND activo=1");
                 if (existente != null && existente.Rows.Count > 0)
                 {
                     MostrarError("Ya existe un cliente con ese RFC.");
@@ -169,22 +169,22 @@ namespace PymeSoft
                     return;
                 }
 
-                List<string> campos = new List<string>
+                _id = datos.Insertar(
+                    "INSERT INTO clientes (codigo, rfc, nombre, direccion, telefono, email, limite_credito, activo) " +
+                    "VALUES(NULL,'" + rfc + "','" + nombre + "','" + direccion + "','" + telefono +
+                    "','" + email + "',0,1)");
+                if (_id == 0)
                 {
-                    "IdClie", "RFCClie", "NombClie", "DireClie", "TeleClie", "EmaiClie"
-                };
-                List<string> valores = new List<string>
-                {
-                    string.Empty, rfc, nombre, direccion, telefono, email
-                };
-                _id = datos.ListaListaGuardar("clientes", campos, valores);
+                    MostrarError("No se pudo guardar el cliente. Revisa la conexión o los datos.");
+                    return;
+                }
             }
             else
             {
                 datos.Ejecutar(
-                    "UPDATE clientes SET RFCClie='" + rfc + "', NombClie='" + nombre +
-                    "', DireClie='" + direccion + "', TeleClie='" + telefono +
-                    "', EmaiClie='" + email + "' WHERE IdClie='" + _id + "'");
+                    "UPDATE clientes SET rfc='" + rfc + "', nombre='" + nombre +
+                    "', direccion='" + direccion + "', telefono='" + telefono +
+                    "', email='" + email + "' WHERE id='" + _id + "'");
             }
 
             _modo = Modo.Ver;
@@ -218,25 +218,42 @@ namespace PymeSoft
         private void btnEliminar_Click(object sender, EventArgs e)
         {
             if (_id == 0) return;
+            if (_id == 1)
+            {
+                MessageBox.Show(this, "El público general no se puede desactivar.",
+                    "Cliente protegido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             DataTable cliente = new miclase().Desplegar(
-                "SELECT NombClie FROM clientes WHERE IdClie='" + _id + "'");
+                "SELECT nombre FROM clientes WHERE id='" + _id + "'");
             string nombre = (cliente != null && cliente.Rows.Count > 0)
-                ? cliente.Rows[0]["NombClie"].ToString()
+                ? cliente.Rows[0]["nombre"].ToString()
                 : "este cliente";
 
+            DataTable usado = new miclase().Desplegar(
+                "SELECT (SELECT COUNT(*) FROM ventas WHERE cliente_id='" + _id + "') + " +
+                "(SELECT COUNT(*) FROM cuentas_por_cobrar WHERE cliente_id='" + _id + "') AS total");
+            if (usado != null && Convert.ToInt32(usado.Rows[0][0]) > 0)
+            {
+                MessageBox.Show(this,
+                    "No se puede desactivar el cliente porque tiene ventas o créditos asociados.",
+                    "Cliente en uso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             DialogResult respuesta = MessageBox.Show(this,
-                "¿Eliminar permanentemente a " + nombre + "?",
-                "Eliminar cliente", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                "¿Desactivar al cliente " + nombre + "?",
+                "Desactivar cliente", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (respuesta != DialogResult.Yes)
                 return;
 
-            new miclase().Ejecutar("DELETE FROM clientes WHERE IdClie='" + _id + "'");
+            new miclase().Ejecutar("UPDATE clientes SET activo=0 WHERE id='" + _id + "'");
             _id = 0;
             Limpiar();
             CargarGrid();
             ActualizarEstado();
-            MessageBox.Show(this, "El cliente se eliminó correctamente.", "Clientes",
+            MessageBox.Show(this, "El cliente se desactivó correctamente.", "Clientes",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

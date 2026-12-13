@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
@@ -44,8 +44,8 @@ namespace PymeSoft
             _cargando = true;
             miclase datos = new miclase();
             dgproveedores.DataSource = datos.Desplegar(
-                "SELECT IdProv as ID, RFCProv as RFC, NombProv as Nombre, DireProv as Dirección, " +
-                "TeleProv as Teléfono, EmaiProv as Email FROM proveedores ORDER BY NombProv");
+                "SELECT id AS ID, rfc AS RFC, nombre AS Nombre, direccion AS Dirección, " +
+                "telefono AS Teléfono, email AS Email FROM proveedores WHERE activo=1 ORDER BY nombre");
             Ui.EstilizarGrid(dgproveedores);
             if (dgproveedores.Columns.Contains("Dirección"))
                 dgproveedores.Columns["Dirección"].Visible = false;
@@ -161,7 +161,7 @@ namespace PymeSoft
             if (_modo == Modo.Nuevo)
             {
                 DataTable existente = datos.Desplegar(
-                    "SELECT IdProv FROM proveedores WHERE RFCProv='" + rfc + "'");
+                    "SELECT id FROM proveedores WHERE rfc='" + rfc + "' AND activo=1");
                 if (existente != null && existente.Rows.Count > 0)
                 {
                     MostrarError("Ya existe un proveedor con ese RFC.");
@@ -169,22 +169,22 @@ namespace PymeSoft
                     return;
                 }
 
-                List<string> campos = new List<string>
+                _id = datos.Insertar(
+                    "INSERT INTO proveedores (codigo, rfc, nombre, contacto, direccion, telefono, email, activo) " +
+                    "VALUES(NULL,'" + rfc + "','" + nombre + "',NULL,'" + direccion +
+                    "','" + telefono + "','" + email + "',1)");
+                if (_id == 0)
                 {
-                    "IdProv", "RFCProv", "NombProv", "DireProv", "TeleProv", "EmaiProv"
-                };
-                List<string> valores = new List<string>
-                {
-                    string.Empty, rfc, nombre, direccion, telefono, email
-                };
-                _id = datos.ListaListaGuardar("proveedores", campos, valores);
+                    MostrarError("No se pudo guardar el proveedor. Revisa la conexión o los datos.");
+                    return;
+                }
             }
             else
             {
                 datos.Ejecutar(
-                    "UPDATE proveedores SET RFCProv='" + rfc + "', NombProv='" + nombre +
-                    "', DireProv='" + direccion + "', TeleProv='" + telefono +
-                    "', EmaiProv='" + email + "' WHERE IdProv='" + _id + "'");
+                    "UPDATE proveedores SET rfc='" + rfc + "', nombre='" + nombre +
+                    "', direccion='" + direccion + "', telefono='" + telefono +
+                    "', email='" + email + "' WHERE id='" + _id + "'");
             }
 
             _modo = Modo.Ver;
@@ -220,23 +220,33 @@ namespace PymeSoft
             if (_id == 0) return;
 
             DataTable proveedor = new miclase().Desplegar(
-                "SELECT NombProv FROM proveedores WHERE IdProv='" + _id + "'");
+                "SELECT nombre FROM proveedores WHERE id='" + _id + "'");
             string nombre = (proveedor != null && proveedor.Rows.Count > 0)
-                ? proveedor.Rows[0]["NombProv"].ToString()
+                ? proveedor.Rows[0]["nombre"].ToString()
                 : "este proveedor";
 
+            DataTable usado = new miclase().Desplegar(
+                "SELECT COUNT(*) FROM producto_proveedores WHERE proveedor_id='" + _id + "'");
+            if (usado != null && Convert.ToInt32(usado.Rows[0][0]) > 0)
+            {
+                MessageBox.Show(this,
+                    "No se puede desactivar el proveedor porque tiene productos asociados.",
+                    "Proveedor en uso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             DialogResult respuesta = MessageBox.Show(this,
-                "¿Eliminar permanentemente a " + nombre + "?",
-                "Eliminar proveedor", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                "¿Desactivar al proveedor " + nombre + "?",
+                "Desactivar proveedor", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (respuesta != DialogResult.Yes)
                 return;
 
-            new miclase().Ejecutar("DELETE FROM proveedores WHERE IdProv='" + _id + "'");
+            new miclase().Ejecutar("UPDATE proveedores SET activo=0 WHERE id='" + _id + "'");
             _id = 0;
             Limpiar();
             CargarGrid();
             ActualizarEstado();
-            MessageBox.Show(this, "El proveedor se eliminó correctamente.", "Proveedores",
+            MessageBox.Show(this, "El proveedor se desactivó correctamente.", "Proveedores",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

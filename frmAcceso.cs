@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -38,11 +38,14 @@ namespace PymeSoft
 
             miclase acceso = new miclase();
             DataTable tabla = acceso.Desplegar(
-                "SELECT IdUsu, ClavUsua FROM usuarios WHERE NombUsua='" + usuario.Replace("'", "''") + "'");
+                "SELECT u.id, u.password_hash FROM usuarios u WHERE u.usuario='" +
+                usuario.Replace("'", "''") + "' AND u.activo=1");
 
-            if (tabla.Rows.Count > 0 && tabla.Rows[0]["ClavUsua"].ToString() == tbcontraseña.Text)
+            if (tabla.Rows.Count > 0 &&
+                Seguridad.Verify(tbcontraseña.Text, tabla.Rows[0]["password_hash"].ToString()))
             {
-                string login = tabla.Rows[0]["IdUsu"].ToString();
+                string login = tabla.Rows[0]["id"].ToString();
+                acceso.Ejecutar("UPDATE usuarios SET ultimo_acceso=NOW() WHERE id='" + login + "'");
                 frmMenu menu = new frmMenu(login);
                 menu.Show();
                 Hide();

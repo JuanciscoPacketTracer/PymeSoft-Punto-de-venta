@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +12,7 @@ namespace PymeSoft
     class miclase
     {
      
-        public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;database=bdpymes";
+        public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;database=pymesoft";
         public static MySqlConnection con;
         /// <summary>
         /// Permite usar la capa de datos en pruebas o vistas previas sin abrir MessageBox.
@@ -38,6 +38,7 @@ namespace PymeSoft
         {
             try
             {
+                dt = new DataTable();
                 conectarse();
                 MySqlCommand cmd = new MySqlCommand(CadMySql, con);
                 MySqlDataAdapter mysqldt = new MySqlDataAdapter(cmd);
@@ -62,6 +63,27 @@ namespace PymeSoft
             {
                 if (!Silencioso)
                     MessageBox.Show(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Ejecuta un INSERT y devuelve el id generado. Usa la misma conexión,
+        /// así que es seguro para luego relacionar tablas.
+        /// </summary>
+        public int Insertar(string cadena)
+        {
+            try
+            {
+                conectarse();
+                MySqlCommand cmd = new MySqlCommand(cadena, con);
+                cmd.ExecuteNonQuery();
+                return Convert.ToInt32(cmd.LastInsertedId);
+            }
+            catch (Exception ex)
+            {
+                if (!Silencioso)
+                    MessageBox.Show(ex.Message);
+                return 0;
             }
         }
         public int ListaListaGuardar(string tabla, List<string> campos, List<string> valores)

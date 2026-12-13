@@ -118,6 +118,7 @@
     </Compile>
     <Compile Include="miclase.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="Seguridad.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="rga.Designer.cs">
       <AutoGen>True</AutoGen>

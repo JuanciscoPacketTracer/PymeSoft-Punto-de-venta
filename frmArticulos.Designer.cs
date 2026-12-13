@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -64,11 +64,11 @@ namespace PymeSoft
 
             this.lblFormTitulo = Ui.Seccion("Datos del artículo");
             this.lblFormTitulo.Margin = new Padding(0);
-            this.lblFormSub = Ui.Subtitulo("Precios, existencias y proveedor.");
+            this.lblFormSub = Ui.Subtitulo("Precios, existencias y proveedor. Usa Producto · Presentación.");
             this.lblFormSub.Margin = new Padding(0, 4, 0, 0);
 
             this.txtcodigo = this.CrearCampo("Ej. 1001");
-            this.txtdescripcion = this.CrearCampo("Descripción del artículo");
+            this.txtdescripcion = this.CrearCampo("Producto · Presentación");
             this.txtpcompra = this.CrearCampo("0.00");
             this.txtpventa = this.CrearCampo("0.00");
             this.txtexistencia = this.CrearCampo("0");

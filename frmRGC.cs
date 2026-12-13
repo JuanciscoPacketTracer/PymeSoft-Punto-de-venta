@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
@@ -30,8 +30,8 @@ namespace PymeSoft
         private void CargarDatos()
         {
             _tabla = new miclase().Desplegar(
-                "SELECT IdClie as ID, RFCClie as RFC, NombClie as Nombre, DireClie as Dirección, " +
-                "TeleClie as Teléfono, EmaiClie as Email FROM clientes ORDER BY NombClie");
+                "SELECT id AS ID, rfc AS RFC, nombre AS Nombre, direccion AS Dirección, " +
+                "telefono AS Teléfono, email AS Email FROM clientes WHERE activo=1 ORDER BY nombre");
             dgReporte.DataSource = _tabla;
             Ui.EstilizarGrid(dgReporte);
 

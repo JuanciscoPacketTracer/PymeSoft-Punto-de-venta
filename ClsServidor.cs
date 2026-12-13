@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +10,7 @@ namespace PymeSoft
         public static string servidor = "127.0.0.1";
         public static string usuarioid = "root";
         public static string claveid = "rootroot";
-        public static string nombrebd = "bdpymes";
+        public static string nombrebd = "pymesoft";
 
     }
 }

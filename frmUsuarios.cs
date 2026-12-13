@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -12,6 +12,17 @@ namespace PymeSoft
         public string ingreso;
 
         private enum Modo { Ver, Nuevo, Editar }
+
+        private sealed class RolItem
+        {
+            public int Id;
+            public string Nombre;
+
+            public override string ToString()
+            {
+                return Nombre;
+            }
+        }
 
         private Modo _modo = Modo.Ver;
         private int _id;
@@ -35,8 +46,28 @@ namespace PymeSoft
 
         private void frmUsuarios_Load(object sender, EventArgs e)
         {
+            CargarRoles();
             CargarGrid();
             ActualizarEstado();
+        }
+
+        private void CargarRoles()
+        {
+            cbrol.Items.Clear();
+            DataTable roles = new miclase().Desplegar(
+                "SELECT id, nombre FROM roles WHERE activo=1 ORDER BY id");
+
+            if (roles != null)
+            {
+                foreach (DataRow fila in roles.Rows)
+                {
+                    RolItem item = new RolItem();
+                    item.Id = Convert.ToInt32(fila["id"]);
+                    item.Nombre = fila["nombre"].ToString();
+                    cbrol.Items.Add(item);
+                }
+            }
+            SeleccionarRol("Operador");
         }
 
         private void CargarGrid()
@@ -44,14 +75,18 @@ namespace PymeSoft
             _cargando = true;
             miclase datos = new miclase();
             dgusuarios.DataSource = datos.Desplegar(
-                "SELECT IdUsu as ID, NombUsua as Nombre, RolUsua as Rol FROM usuarios ORDER BY NombUsua");
+                "SELECT u.id AS ID, u.usuario AS Usuario, u.nombre_completo AS Nombre, r.nombre AS Rol " +
+                "FROM usuarios u JOIN roles r ON r.id = u.rol_id " +
+                "WHERE u.activo=1 ORDER BY u.usuario");
             Ui.EstilizarGrid(dgusuarios);
             if (dgusuarios.Columns.Contains("ID"))
                 dgusuarios.Columns["ID"].FillWeight = 30;
+            if (dgusuarios.Columns.Contains("Usuario"))
+                dgusuarios.Columns["Usuario"].FillWeight = 90;
             if (dgusuarios.Columns.Contains("Nombre"))
-                dgusuarios.Columns["Nombre"].FillWeight = 140;
+                dgusuarios.Columns["Nombre"].FillWeight = 130;
             if (dgusuarios.Columns.Contains("Rol"))
-                dgusuarios.Columns["Rol"].FillWeight = 120;
+                dgusuarios.Columns["Rol"].FillWeight = 100;
 
             dgusuarios.ClearSelection();
             _cargando = false;
@@ -68,16 +103,11 @@ namespace PymeSoft
             DataGridViewRow fila = dgusuarios.CurrentRow;
             _id = Convert.ToInt32(fila.Cells[0].Value);
             txtusuario.Text = Convert.ToString(fila.Cells[1].Value);
-            string rol = Convert.ToString(fila.Cells[2].Value);
-            if (cbrol.Items.Contains(rol))
-                cbrol.SelectedItem = rol;
+            string rol = Convert.ToString(fila.Cells[3].Value);
+            SeleccionarRol(rol);
 
-            DataTable clave = new miclase().Desplegar(
-                "SELECT ClavUsua FROM usuarios WHERE IdUsu='" + _id + "'");
-            txtclave.Text = (clave != null && clave.Rows.Count > 0)
-                ? clave.Rows[0]["ClavUsua"].ToString()
-                : string.Empty;
-
+            txtclave.Clear();
+            txtclave.PlaceholderText = "Dejar en blanco para conservar";
             lblError.Visible = false;
             ActualizarEstado();
         }
@@ -87,7 +117,7 @@ namespace PymeSoft
             if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
             if (dgusuarios.Columns[e.ColumnIndex].Name != "Rol") return;
 
-            string rol = Convert.ToString(e.Value);
+            string rol = Convert.ToString(e.Value).ToUpperInvariant();
             if (rol == "ADMINISTRADOR")
             {
                 e.CellStyle.BackColor = Theme.SuperficieAzul;
@@ -97,6 +127,19 @@ namespace PymeSoft
             {
                 e.CellStyle.BackColor = Theme.SuperficieAmarilla;
                 e.CellStyle.ForeColor = Theme.AmarilloTexto;
+            }
+        }
+
+        private void SeleccionarRol(string nombre)
+        {
+            foreach (object item in cbrol.Items)
+            {
+                RolItem rol = item as RolItem;
+                if (rol != null && string.Equals(rol.Nombre, nombre, StringComparison.OrdinalIgnoreCase))
+                {
+                    cbrol.SelectedItem = rol;
+                    return;
+                }
             }
         }
 
@@ -128,7 +171,8 @@ namespace PymeSoft
         {
             txtusuario.Clear();
             txtclave.Clear();
-            cbrol.SelectedIndex = 2;
+            txtclave.PlaceholderText = "Contraseña";
+            SeleccionarRol("Operador");
             lblError.Visible = false;
         }
 
@@ -165,13 +209,18 @@ namespace PymeSoft
                 return;
 
             string usuario = txtusuario.Text.Trim().Replace("'", "''");
-            string clave = txtclave.Text.Replace("'", "''");
-            string rol = Convert.ToString(cbrol.SelectedItem);
-            miclase datos = new miclase();
+            RolItem rol = cbrol.SelectedItem as RolItem;
+            if (rol == null)
+            {
+                MostrarError("Selecciona un rol válido.");
+                cbrol.Focus();
+                return;
+            }
 
+            miclase datos = new miclase();
             DataTable duplicado = datos.Desplegar(
-                "SELECT IdUsu FROM usuarios WHERE NombUsua='" + usuario +
-                "' AND IdUsu<>'" + _id + "'");
+                "SELECT id FROM usuarios WHERE usuario='" + usuario +
+                "' AND id<>'" + _id + "' AND activo=1");
             if (duplicado != null && duplicado.Rows.Count > 0)
             {
                 MostrarError("Ya existe un usuario con ese nombre.");
@@ -181,23 +230,39 @@ namespace PymeSoft
 
             if (_modo == Modo.Nuevo)
             {
-                datos.Ejecutar(
-                    "INSERT INTO usuarios VALUES(NULL,'" + usuario + "','" + clave + "','" + rol + "')");
-                DataTable nuevo = datos.Desplegar(
-                    "SELECT IdUsu FROM usuarios WHERE NombUsua='" + usuario + "'");
-                if (nuevo != null && nuevo.Rows.Count > 0)
-                    _id = Convert.ToInt32(nuevo.Rows[0]["IdUsu"]);
+                string hash = Seguridad.Hash(txtclave.Text);
+                _id = datos.Insertar(
+                    "INSERT INTO usuarios (usuario, password_hash, nombre_completo, rol_id, activo) VALUES('" +
+                    usuario + "','" + hash + "','" + usuario + "','" + rol.Id + "',1)");
+                if (_id == 0)
+                {
+                    MostrarError("No se pudo guardar el usuario. Revisa la conexión o los datos.");
+                    return;
+                }
             }
             else
             {
-                datos.Ejecutar(
-                    "UPDATE usuarios SET NombUsua='" + usuario + "', ClavUsua='" + clave +
-                    "', RolUsua='" + rol + "' WHERE IdUsu='" + _id + "'");
+                if (string.IsNullOrWhiteSpace(txtclave.Text))
+                {
+                    datos.Ejecutar(
+                        "UPDATE usuarios SET usuario='" + usuario + "', nombre_completo='" + usuario +
+                        "', rol_id='" + rol.Id + "' WHERE id='" + _id + "'");
+                }
+                else
+                {
+                    string hash = Seguridad.Hash(txtclave.Text);
+                    datos.Ejecutar(
+                        "UPDATE usuarios SET usuario='" + usuario + "', nombre_completo='" + usuario +
+                        "', rol_id='" + rol.Id + "', password_hash='" + hash +
+                        "' WHERE id='" + _id + "'");
+                }
             }
 
             _modo = Modo.Ver;
             CargarGrid();
             SeleccionarPorId(_id);
+            txtclave.Clear();
+            txtclave.PlaceholderText = "Dejar en blanco para conservar";
             ActualizarEstado();
             MessageBox.Show(this, "El usuario se guardó correctamente.", "Usuarios",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -205,15 +270,20 @@ namespace PymeSoft
 
         private bool Validar()
         {
-            if (string.IsNullOrWhiteSpace(txtusuario.Text) ||
-                string.IsNullOrWhiteSpace(txtclave.Text) ||
-                cbrol.SelectedIndex < 0)
+            if (string.IsNullOrWhiteSpace(txtusuario.Text) || cbrol.SelectedIndex < 0)
             {
-                MostrarError("Completa usuario, contraseña y rol antes de guardar.");
+                MostrarError("Completa el usuario y selecciona un rol.");
                 return false;
             }
 
-            if (txtclave.Text.Length < 4)
+            if (_modo == Modo.Nuevo && string.IsNullOrWhiteSpace(txtclave.Text))
+            {
+                MostrarError("La contraseña es obligatoria para un usuario nuevo.");
+                txtclave.Focus();
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtclave.Text) && txtclave.Text.Length < 4)
             {
                 MostrarError("La contraseña debe tener al menos 4 caracteres.");
                 txtclave.Focus();
@@ -232,7 +302,7 @@ namespace PymeSoft
         {
             if (_id == 0) return;
 
-            if (Convert.ToInt32(_id) == Convert.ToInt32(ingreso))
+            if (_id == Convert.ToInt32(ingreso))
             {
                 MessageBox.Show(this, "No puedes eliminar el usuario con el que estás trabajando.",
                     "Usuario en uso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -240,16 +310,18 @@ namespace PymeSoft
             }
 
             DataTable usuario = new miclase().Desplegar(
-                "SELECT NombUsua, RolUsua FROM usuarios WHERE IdUsu='" + _id + "'");
+                "SELECT u.nombre_completo, r.codigo AS rol FROM usuarios u " +
+                "JOIN roles r ON r.id = u.rol_id WHERE u.id='" + _id + "'");
             if (usuario == null || usuario.Rows.Count == 0)
                 return;
 
-            string nombre = usuario.Rows[0]["NombUsua"].ToString();
-            string rol = usuario.Rows[0]["RolUsua"].ToString();
+            string nombre = usuario.Rows[0]["nombre_completo"].ToString();
+            string rol = usuario.Rows[0]["rol"].ToString();
             if (rol == "ADMINISTRADOR")
             {
                 DataTable admins = new miclase().Desplegar(
-                    "SELECT COUNT(*) FROM usuarios WHERE RolUsua='ADMINISTRADOR'");
+                    "SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id=u.rol_id " +
+                    "WHERE r.codigo='ADMINISTRADOR' AND u.activo=1");
                 if (admins != null && Convert.ToInt32(admins.Rows[0][0]) <= 1)
                 {
                     MessageBox.Show(this, "No puedes eliminar al último administrador.",
@@ -259,17 +331,17 @@ namespace PymeSoft
             }
 
             DialogResult respuesta = MessageBox.Show(this,
-                "¿Eliminar permanentemente al usuario " + nombre + "?",
-                "Eliminar usuario", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                "¿Desactivar al usuario " + nombre + "? No podrá iniciar sesión.",
+                "Desactivar usuario", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (respuesta != DialogResult.Yes)
                 return;
 
-            new miclase().Ejecutar("DELETE FROM usuarios WHERE IdUsu='" + _id + "'");
+            new miclase().Ejecutar("UPDATE usuarios SET activo=0 WHERE id='" + _id + "'");
             _id = 0;
             Limpiar();
             CargarGrid();
             ActualizarEstado();
-            MessageBox.Show(this, "El usuario se eliminó correctamente.", "Usuarios",
+            MessageBox.Show(this, "El usuario se desactivó correctamente.", "Usuarios",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

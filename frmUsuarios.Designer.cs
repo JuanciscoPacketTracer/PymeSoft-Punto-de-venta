@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -73,10 +73,6 @@ namespace PymeSoft
 
             this.cbrol = new UiComboBox();
             this.cbrol.Dock = DockStyle.Fill;
-            this.cbrol.Items.Add("ADMINISTRADOR");
-            this.cbrol.Items.Add("SUPERVISOR");
-            this.cbrol.Items.Add("OPERADOR");
-            this.cbrol.SelectedIndex = 2;
             this.cbrol.TabIndex = 2;
 
             this.infoRoles = new UiCard();
