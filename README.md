@@ -66,7 +66,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Catálogos.** Clientes, proveedores, artículos y usuarios con operaciones CRUD desde formularios Windows Forms.
 - **Inventario básico.** Cada artículo guarda costo, precio de venta, existencia actual, stock mínimo y máximo.
 - **Ventas de mostrador.** Captura por código de artículo, cantidades, cálculo de subtotal, IVA del 16 % opcional y cambio.
-- **Venta a crédito.** Si el pago es menor al total, el saldo se acumula en la tabla `deudas`.
+- **Venta a crédito.** Si el pago es menor al total, el saldo se guarda en `cuentas_por_cobrar`; los abonos posteriores se registran en `pagos_cuenta`.
 - **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
 - **Reportes.** Reporte general de artículos (con filtro por proveedor) y de clientes, con búsqueda y exportación a CSV.
@@ -86,7 +86,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 | Lenguaje | C# |
 | Interfaz | Windows Forms (WinForms) |
 | Plataforma | .NET Framework 4.0, compilación `x86` |
-| Base de datos | MySQL 5.7 o superior |
+| Base de datos | MySQL 8.0 o superior |
 | Conector | `MySql.Data` 6.5.4 (incluido en `lib/`) |
 | Reportes | Consultas SQL, `DataGridView` y exportación CSV; RDLC y `desarrollofacil` quedan como legado |
 | Impresión | `System.Drawing.Printing` (ticket de 80 mm) |
@@ -155,7 +155,12 @@ Se evaluaron alternativas como **Krypton Toolkit**, **ReaLTaiizor**, **Guna/Buni
 ```text
 PymeSoft/
 ├── db/
-│   └── bdpymes.sql              # Esquema + datos de demostración (sin datos reales)
+│   ├── pymesoft.sql             # Esquema + inventario inicial (importar aquí)
+│   ├── schema_v2.sql            # DDL fuente
+│   ├── inventory_seed.sql       # Inventario generado
+│   ├── generate_inventory.py    # Lista fuente del inventario
+│   ├── README.md                # Detalle del esquema y la migración
+│   └── migrate_from_bdpymes.sql # Migración opcional desde la base anterior
 ├── lib/
 │   ├── desarrollofacil.dll      # Dependencia legado de reportes
 │   └── MySql.Data.dll           # Conector MySQL 6.5.4
@@ -170,12 +175,13 @@ PymeSoft/
 ├── ClsServidor.cs               # Datos de conexión usados por el respaldo
 ├── ClsTicket.cs                 # Construcción e impresión del ticket
 ├── miclase.cs                   # Acceso a datos y utilidades (conexión, SQL, folios)
+├── Seguridad.cs                 # Hash SHA-256 de contraseñas
 ├── Program.cs                   # Punto de entrada (abre FrmAcceso)
 ├── frmAcceso.cs                 # Inicio de sesión
 ├── frmMenu.cs                   # Tablero principal y respaldo de la base
 ├── frmClientes.cs               # CRUD de clientes
 ├── frmProveedores.cs            # CRUD de proveedores
-├── frmArticulos.cs              # CRUD de artículos
+├── frmArticulos.cs              # Catálogo de productos y presentaciones
 ├── frmUsuarios.cs               # CRUD de usuarios y roles
 ├── FrmVentas.cs                 # Punto de venta, crédito e impresión
 ├── frmRGA.cs / frmRGC.cs        # Reportes de artículos y clientes
@@ -190,8 +196,8 @@ Las carpetas `bin/` y `obj/` se generan al compilar y están excluidas por `.git
 ## Requisitos previos
 
 - Windows 10 u 11.
-- **.NET Framework 4.0** (o superior) y MSBuild. También puedes abrir la solución con Visual Studio 2019/2022.
-- **MySQL 5.7+** en ejecución.
+- **.NET Framework 4.0** (o superior) y MSBuild. También puedes abrir la solución con Visual Studio 2022 o 2026.
+- **MySQL 8.0+** en ejecución.
 - Cliente `mysql` y `mysqldump` en el `PATH` para importar la base y generar respaldos.
 - Una impresora instalada. El código usa `Microsoft Print to PDF` por defecto; si no existe, hay que cambiarla en `FrmVentas.cs`.
 
@@ -206,21 +212,29 @@ cd PymeSoft
 
 ### 2. Crear e importar la base de datos
 
-El script crea la base `bdpymes`, las siete tablas y datos de demostración:
+El script crea la base **`pymesoft`**, 22 tablas, 6 vistas, roles/permisos, 106 productos y 148 presentaciones de inventario:
 
 ```bash
-mysql -u root -p < db/bdpymes.sql
+mysql -u root -p < db/pymesoft.sql
 ```
 
 En PowerShell la redirección `<` no funciona; usa:
 
 ```powershell
-cmd /c "mysql -u root -p < db\bdpymes.sql"
+cmd /c "mysql -u root -p < db\pymesoft.sql"
 ```
 
 También puedes abrir el archivo con MySQL Workbench y ejecutarlo.
 
-> **Atención:** el script incluye `DROP TABLE IF EXISTS` para cada tabla. Si ya tienes datos en `bdpymes`, genera un respaldo antes de ejecutarlo.
+> **Atención:** el script elimina y recrea las tablas de `pymesoft`. La base anterior `bdpymes` no se toca.
+
+Si quieres conservar los datos de `bdpymes` (usuarios, clientes, proveedores, artículos, ventas y deudas), ejecuta después:
+
+```bash
+mysql -u root -p < db/migrate_from_bdpymes.sql
+```
+
+La migración copia los datos a `pymesoft`, agrupa los artículos legacy en la categoría “Otros” y conserva las contraseñas convertidas a SHA-256. Ejecútala una sola vez sobre una copia de seguridad.
 
 ### 3. Configurar la conexión
 
@@ -230,7 +244,7 @@ La cadena de conexión está en dos lugares y deben coincidir:
 - `ClsServidor.cs`, líneas 10 a 13 (la usa el respaldo).
 
 ```csharp
-public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;database=bdpymes";
+public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;database=pymesoft";
 ```
 
 | Parámetro | Valor de ejemplo | Descripción |
@@ -238,7 +252,7 @@ public static string conexion = "server=127.0.0.1;userid=root;password=rootroot;
 | `server` | `127.0.0.1` | Host de MySQL |
 | `userid` | `root` | Usuario de MySQL |
 | `password` | `rootroot` | Contraseña |
-| `database` | `bdpymes` | Base de datos |
+| `database` | `pymesoft` | Base de datos nueva |
 
 > Cambia estas credenciales por las de tu instalación. No uses `root` en producción. Consulta la sección [Seguridad](#seguridad).
 
@@ -280,32 +294,45 @@ Estas cuentas son solo para desarrollo. Cámbialas antes de usar el sistema con 
 
 ## Roles y permisos
 
+Los roles ya no están hardcodeados en el código: viven en las tablas `roles`, `permisos` y `rol_permisos`. `frmMenu` consulta los permisos efectivos del usuario y muestra u oculta cada módulo según ellos.
+
 | Rol | Acceso |
 |---|---|
-| **ADMINISTRADOR** | Todos los módulos: catálogos, usuarios, ventas, reportes y configuración |
-| **SUPERVISOR** | Catálogos, ventas, reportes y configuración; no ve usuarios |
-| **OPERADOR** | Ventas y reportes; no ve usuarios, clientes, proveedores ni artículos |
+| **ADMINISTRADOR** | Todos los módulos: catálogos, inventario, usuarios, ventas, reportes, configuración y respaldos |
+| **SUPERVISOR** | Catálogos, inventario, ventas, reportes, configuración y respaldos; no ve usuarios |
+| **OPERADOR** | Ventas y reportes |
 
-Los permisos se aplican **solo ocultando opciones del menú**. No hay validación en la capa de datos, por lo que un usuario podría seguir invocando operaciones si tuviera acceso al binario o a la base.
+Los permisos se aplican en la interfaz. La validación en la capa de datos y en la base sigue siendo una tarea pendiente; no expongas el sistema a redes no confiables todavía.
 
 ## Modelo de datos
 
-| Tabla | Campos principales | Propósito |
-|---|---|---|
-| `articulos` | `CodiArti` (PK), `DescArti`, `PrecCompArti`, `PrecVentArti`, `ExisArti`, `StocMinArti`, `StocMaxArti`, `proveedores_IdProv` | Catálogo e inventario |
-| `proveedores` | `IdProv` (PK), `RFCProv`, `NombProv`, `DireProv`, `TeleProv`, `EmaiProv` | Catálogo de proveedores |
-| `clientes` | `IdClie` (PK), `RFCClie`, `NombClie`, `DireClie`, `TeleClie`, `EmaiClie` | Catálogo de clientes |
-| `usuarios` | `IdUsu` (PK), `NombUsua`, `ClavUsua`, `RolUsua` | Acceso y roles |
-| `encabezadoticket` | `IdEncaTick` (PK), `TotaTick`, `PagoTick`, `CambTick`, `FechTick`, `HoraTick`, `clientes_IdClie`, `usuarios_IdUsu` | Totales de cada venta |
-| `contenidoticket` | `IdContTick` (PK), `CantArti`, `TotaArti`, `articulos_CodiArti`, `encabezadoticket_IdEncaTick` | Renglones de la venta |
-| `deudas` | `CanDeu`, `clientes_IdClie` | Saldo pendiente por cliente |
+La base nueva se llama `pymesoft` y usa claves foráneas, `DECIMAL`, `DATE`/`DATETIME`, catálogos normalizados y permisos por rol.
 
-Detalles relevantes del esquema actual:
+| Tabla | Propósito |
+|---|---|
+| `roles`, `permisos`, `rol_permisos` | Roles y permisos configurables |
+| `usuarios` | Usuarios con `password_hash` SHA-256 y rol por FK |
+| `categorias` | 9 categorías del inventario + “Otros” |
+| `unidades_medida` | Pieza, kilo, gramo, litro, paquete, rollo, cajetilla, etc. |
+| `productos` | Producto maestro (nombre, marca, categoría, SKU) |
+| `presentaciones` | Presentación vendible: SKU, código de barras, unidad, contenido, precios, stock y mínimos/máximos |
+| `proveedores`, `producto_proveedores` | Proveedores y su relación con cada presentación |
+| `clientes` | Clientes, RFC, contacto y límite de crédito |
+| `movimientos_inventario` | Entradas, salidas, ajustes, ventas, devoluciones y cancelaciones |
+| `ventas`, `venta_detalles` | Venta con folio, cliente, usuario, importes y costo congelado por renglón |
+| `pagos_venta` | Pagos de una venta (efectivo, tarjeta, transferencia) |
+| `cuentas_por_cobrar`, `pagos_cuenta` | Cartera y abonos por cliente |
+| `bitacora` | Registro de acciones relevantes |
 
-- Los importes usan `float`, no `decimal`.
-- `FechTick` y `HoraTick` son `varchar`; la fecha se guarda como `dd/MM/yy`.
-- El costo del artículo no se congela en el ticket, así que recalcular utilidades históricas con `PrecCompArti` puede dar resultados distintos a los del momento de la venta.
-- `deudas` guarda un solo saldo por cliente, sin historial de abonos.
+Vistas de apoyo: `v_inventario`, `v_stock_bajo`, `v_ventas_diarias`, `v_cartera`, `v_productos_mas_vendidos` y `v_ventas_por_usuario`.
+
+Detalles relevantes:
+
+- El inventario se maneja por **presentación**; un producto puede tener varias (por ejemplo, Coca-Cola de 355 ml, 600 ml, 1.25 L y 2.5 L).
+- `stock`, `stock_min` y `stock_max` son `DECIMAL(12,3)`, por lo que se pueden vender kilos o litros con decimales.
+- La venta descuenta stock y registra un movimiento dentro de una transacción.
+- El costo se congela en `venta_detalles.costo_unitario` para calcular márgenes históricos.
+- La cartera usa `cuentas_por_cobrar` y `pagos_cuenta`; ya no es un solo saldo por cliente.
 
 ## Flujo de venta
 
@@ -315,7 +342,7 @@ Detalles relevantes del esquema actual:
 4. Se indica la cantidad y se presiona **Agregar**. El renglón aparece en el carrito; el inventario todavía no se descuenta.
 5. Se puede quitar un renglón, marcar **Incluir IVA (16 %)** y revisar subtotal, IVA y total.
 6. Se captura el pago. **Cobrar** se habilita cuando el pago cubre el total; si el cliente no es público general y el pago es menor, se habilita **Cargar a crédito**.
-7. Al confirmar, se insertan `encabezadoticket` y `contenidoticket`, se descuenta el inventario, se registra la deuda si aplica y se imprime el ticket.
+7. Al confirmar, se insertan `ventas` y `venta_detalles`, se descuenta `presentaciones.stock`, se registra el movimiento de inventario y se crea la cuenta por cobrar si aplica; todo ocurre en una transacción y luego se imprime el ticket.
 8. Si el formulario se cierra con artículos en el carrito, se pide confirmación; como el inventario se descuenta al cobrar, no hay ajustes que revertir.
 
 ## Roadmap 2026: KPIs
@@ -334,7 +361,7 @@ El objetivo es que el punto de venta no solo registre operaciones, sino que las 
 
 - Guardar el costo unitario al momento de la venta.
 - Registrar forma de pago y estado del ticket (pagado, crédito, cancelado).
-- Normalizar `deudas` con historial de abonos.
+- Completar la UI para registrar entradas, salidas y ajustes de inventario (la tabla `movimientos_inventario` ya existe).
 - Crear vistas SQL o consultas base para los indicadores.
 
 ### Fase 3 · KPIs propuestos
@@ -366,11 +393,12 @@ El objetivo es que el punto de venta no solo registre operaciones, sino que las 
 | Seguridad SQL | Consultas armadas por concatenación de cadenas | Vulnerable a inyección SQL |
 | Autenticación | Contraseñas en texto plano y comparación directa | Riesgo si se filtra la base |
 | Configuración | Credenciales fijas en `miclase.cs` y `ClsServidor.cs` | Difícil de desplegar y de proteger |
-| Integridad | Sin transacciones; venta, renglones e inventario se actualizan por separado | Datos inconsistentes ante un error |
-| Inventario | El stock se descuenta al cobrar, pero sin transacción con el ticket | inconsistencia si falla una parte del cobro |
-| Dinero | `float` en precios y totales | Errores de redondeo |
-| Fechas | `varchar` en lugar de tipos de fecha | Dificulta reportes y comparaciones |
-| Reportes | Consultas directas y CSV; sin tablero ni visor RDLC | Falta la capa analítica de KPIs |
+| Integridad | La venta es transaccional; los ajustes de catálogo todavía no | Datos inconsistentes si falla un guardado de catálogo |
+| Inventario | `presentaciones.stock` y `movimientos_inventario` se actualizan en la misma transacción de venta | Correcto en ventas; las entradas manuales aún no tienen UI |
+| Dinero | `DECIMAL(12,2)` en `pymesoft`; los datos legacy migrados conservan su valor | Sin errores de redondeo en el esquema nuevo |
+| Fechas | `DATE`/`DATETIME` en `pymesoft` | Reportes y KPIs más confiables |
+| Reportes | Consultas directas y CSV; falta el tablero de KPIs | Capa analítica pendiente |
+| Autenticación | SHA-256 simple; no es un hash de contraseñas recomendado para producción | Migrar a PBKDF2, bcrypt o Argon2 |
 | Interfaz | Los diálogos de confirmación siguen siendo `MessageBox` nativos | Ruptura menor con la identidad visual |
 | Impresión | Impresora y datos de la tienda fijos en el código | Requiere recompilar para cambiar |
 | Arquitectura | Acceso a datos dentro de los formularios y conexión estática | Difícil de probar y mantener |
@@ -381,10 +409,11 @@ El objetivo es que el punto de venta no solo registre operaciones, sino que las 
 
 - Cambia las contraseñas de demostración antes de operar con datos reales.
 - No publiques respaldos reales. `Respaldos/`, `bin/` y `obj/` están ignorados por Git.
-- El script `db/bdpymes.sql` contiene **datos ficticios**; el respaldo original de 2024 tenía información personal y no debe versionarse.
-- Crea un usuario de MySQL con permisos solo sobre `bdpymes`; no uses `root` en producción.
+- `db/pymesoft.sql` contiene datos ficticios de demostración; el respaldo real de `bdpymes` no debe versionarse.
+- Crea un usuario de MySQL con permisos solo sobre `pymesoft`; no uses `root` en producción.
 - Las consultas actuales son vulnerables a inyección SQL. No expongas la aplicación a redes no confiables hasta parametrizarlas.
 - Restringe MySQL a `localhost` mientras el sistema no tenga una capa de autenticación y rediseño de seguridad.
+- La migración copia las contraseñas legacy como SHA-256; para producción migra a PBKDF2/bcrypt/Argon2 y exige cambio de contraseña.
 
 ## Notas de la revisión 2026
 
@@ -392,18 +421,20 @@ Cambios realizados al retomar el repositorio:
 
 - Se agregó `.gitignore` y `.gitattributes` para excluir compilados, archivos de Visual Studio, respaldos y temporales.
 - Se agregó este `README.md` con arquitectura, puesta en marcha y roadmap.
+- Se renombró el proyecto, la solución, el ensamblado y los namespaces de `PymeSoftJuan` a `PymeSoft`.
 - Se creó `PymeSoft.sln` dentro del proyecto para que el repositorio sea autocontenido.
 - Se movieron las dependencias a `lib/` y se corrigieron sus `HintPath` en el `.csproj`.
 - Se corrigió la referencia a `Form1` (inexistente) por `frmAcceso`, que es el formulario real de inicio.
 - Se agregó el logo del ticket como contenido copiado a la salida.
-- Se creó `db/bdpymes.sql` a partir del esquema original, con datos de demostración saneados.
+- Se creó `db/pymesoft.sql` con el esquema v2, roles/permisos, catálogo de productos y 148 presentaciones de inventario.
+- Se agregó `db/migrate_from_bdpymes.sql` para copiar los datos de la base anterior sin modificarla.
 - Se verificó la compilación en `Debug|x86`.
-- Se ajustó el formato de fecha del ticket a `dd/MM/yy` para que quepa en `FechTick` (`varchar(8)`) y coincida con los datos históricos.
 - Se rediseñaron las diez pantallas con un sistema de diseño propio: `Theme`, controles redondeados, iconos MDL2, tarjetas y un shell común.
 - Se reemplazaron las cinco listas sincronizadas de Ventas por un carrito en `DataGridView` y se movió el descuento de inventario al momento de cobrar.
 - Se agregaron estados explícitos de botones en los catálogos (ver, nuevo, editar), validaciones y protecciones para no eliminar artículos con ventas, el usuario en sesión o el último administrador.
 - Se convirtieron los reportes en consultas con búsqueda, filtro y exportación CSV; Configuración ahora prueba la conexión a MySQL.
 - Se completó el orden de tabulación y se omitieron los campos de solo lectura del recorrido con Tab.
+- Se normalizaron roles/permisos, productos, presentaciones, unidades, movimientos de inventario, ventas, pagos y cartera en la base `pymesoft`.
 
 ## Créditos
 
