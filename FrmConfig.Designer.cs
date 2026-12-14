@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -52,11 +52,21 @@ namespace PymeSoft
             this.conexionLayout.ColumnCount = 1;
             this.conexionLayout.RowCount = 15;
             this.conexionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            for (int i = 0; i < 15; i++)
-                this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            this.conexionLayout.RowStyles[2] = new RowStyle(SizeType.Absolute, 12F);
-            this.conexionLayout.RowStyles[10] = new RowStyle(SizeType.Absolute, 26F);
-            this.conexionLayout.RowStyles[11] = new RowStyle(SizeType.Absolute, 40F);
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.conexionLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.conexionLayout.RowStyles[12] = new RowStyle(SizeType.Percent, 100F);
             this.conexionLayout.RowStyles[13] = new RowStyle(SizeType.Absolute, 42F);
             this.conexionLayout.RowStyles[14] = new RowStyle(SizeType.Absolute, 20F);
@@ -135,19 +145,22 @@ namespace PymeSoft
             this.productoLayout.ColumnCount = 1;
             this.productoLayout.RowCount = 16;
             this.productoLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            for (int i = 0; i < 16; i++)
-                this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            this.productoLayout.RowStyles[2] = new RowStyle(SizeType.Absolute, 10F);
-            this.productoLayout.RowStyles[4] = new RowStyle(SizeType.Absolute, 44F);
-            this.productoLayout.RowStyles[5] = new RowStyle(SizeType.Absolute, 8F);
-            this.productoLayout.RowStyles[6] = new RowStyle(SizeType.Absolute, 108F);
-            this.productoLayout.RowStyles[7] = new RowStyle(SizeType.Absolute, 8F);
-            this.productoLayout.RowStyles[9] = new RowStyle(SizeType.Absolute, 44F);
-            this.productoLayout.RowStyles[10] = new RowStyle(SizeType.Absolute, 44F);
-            this.productoLayout.RowStyles[11] = new RowStyle(SizeType.Absolute, 44F);
-            this.productoLayout.RowStyles[12] = new RowStyle(SizeType.Absolute, 8F);
-            this.productoLayout.RowStyles[13] = new RowStyle(SizeType.Absolute, 24F);
-            this.productoLayout.RowStyles[14] = new RowStyle(SizeType.Absolute, 46F);
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 108F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+            this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.productoLayout.RowStyles[15] = new RowStyle(SizeType.Percent, 100F);
 
             this.lblProductoTitulo = Ui.Seccion("Identidad del producto");

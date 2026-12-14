@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -154,8 +154,9 @@ namespace PymeSoft
             this.acciones.BackColor = Color.Transparent;
             this.acciones.ColumnCount = 3;
             this.acciones.RowCount = 2;
-            for (int i = 0; i < 3; i++)
-                this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 

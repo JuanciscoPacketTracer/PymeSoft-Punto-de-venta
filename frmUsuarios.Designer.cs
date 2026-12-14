@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -49,11 +49,22 @@ namespace PymeSoft
             this.formLayout.ColumnCount = 1;
             this.formLayout.RowCount = 16;
             this.formLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            for (int i = 0; i < 16; i++)
-                this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            this.formLayout.RowStyles[2] = new RowStyle(SizeType.Absolute, 12F);
-            this.formLayout.RowStyles[5] = new RowStyle(SizeType.Absolute, 8F);
-            this.formLayout.RowStyles[8] = new RowStyle(SizeType.Absolute, 8F);
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            this.formLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.formLayout.RowStyles[11] = new RowStyle(SizeType.Absolute, 12F);
             this.formLayout.RowStyles[12] = new RowStyle(SizeType.Absolute, 116F);
             this.formLayout.RowStyles[13] = new RowStyle(SizeType.Absolute, 24F);
@@ -88,8 +99,10 @@ namespace PymeSoft
             this.infoLayout.ColumnCount = 1;
             this.infoLayout.RowCount = 4;
             this.infoLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            for (int i = 0; i < 4; i++)
-                this.infoLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            this.infoLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            this.infoLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            this.infoLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
+            this.infoLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
 
             this.lblInfoTitulo = new Label();
             this.lblInfoTitulo.Dock = DockStyle.Fill;
@@ -124,8 +137,9 @@ namespace PymeSoft
             this.acciones.BackColor = Color.Transparent;
             this.acciones.ColumnCount = 3;
             this.acciones.RowCount = 2;
-            for (int i = 0; i < 3; i++)
-                this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            this.acciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 

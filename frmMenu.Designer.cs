@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -381,8 +381,10 @@ namespace PymeSoft
             this.statsLayout.BackColor = Color.Transparent;
             this.statsLayout.ColumnCount = 4;
             this.statsLayout.RowCount = 1;
-            for (int i = 0; i < 4; i++)
-                this.statsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            this.statsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            this.statsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            this.statsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            this.statsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             this.statsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             this.statVentas = this.CrearStat("Ventas de hoy", Icons.Dinero, out this.lblVentasHoy);
