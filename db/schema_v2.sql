@@ -28,6 +28,7 @@ DROP VIEW IF EXISTS `v_ventas_diarias`;
 DROP VIEW IF EXISTS `v_stock_bajo`;
 DROP VIEW IF EXISTS `v_inventario`;
 
+DROP TABLE IF EXISTS `configuracion`;
 DROP TABLE IF EXISTS `bitacora`;
 DROP TABLE IF EXISTS `pagos_cuenta`;
 DROP TABLE IF EXISTS `cuentas_por_cobrar`;
@@ -402,6 +403,16 @@ CREATE TABLE `bitacora` (
   CONSTRAINT `fk_bitacora_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `configuracion` (
+  `clave` VARCHAR(64) NOT NULL,
+  `valor` TEXT NULL,
+  `tipo` VARCHAR(16) NOT NULL DEFAULT 'texto',
+  `grupo` VARCHAR(32) NOT NULL DEFAULT 'general',
+  `descripcion` VARCHAR(255) NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`clave`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ------------------------------------------------------------
 -- Datos base: roles, permisos, unidades, estados
 -- ------------------------------------------------------------
@@ -502,6 +513,13 @@ INSERT INTO `clientes` (`id`, `codigo`, `rfc`, `nombre`, `direccion`, `telefono`
 
 INSERT INTO `proveedores` (`id`, `codigo`, `rfc`, `nombre`, `contacto`, `direccion`, `telefono`, `email`, `activo`) VALUES
 (1, 'PROV-0001', 'DEMO010101XY2', 'Proveedor General', 'Compras', 'Av. Proveedor 456', '5555555556', 'proveedor@example.com', 1);
+
+INSERT INTO `configuracion` (`clave`, `valor`, `tipo`, `grupo`, `descripcion`) VALUES
+('producto_nombre', 'Pymesoft', 'texto', 'identidad', 'Nombre visible del producto.'),
+('color_primario', '#7CBEE8', 'color', 'identidad', 'Color principal de botones y acentos.'),
+('color_secundario', '#FFD366', 'color', 'identidad', 'Color secundario de acciones y superficies.'),
+('color_acento', '#A8D8F5', 'color', 'identidad', 'Color de fondo y superficies de apoyo.'),
+('logo_path', NULL, 'ruta', 'identidad', 'Ruta del icono personalizado; vacío usa el logo del proyecto.');
 
 -- ------------------------------------------------------------
 -- Inventario inicial

@@ -11,6 +11,7 @@ La base nueva se llama **`pymesoft`**. La base anterior **`bdpymes`** no se modi
 | `inventory_seed.sql` | Inventario generado (106 productos / 148 presentaciones) |
 | `generate_inventory.py` | Lista fuente del inventario; regenera `inventory_seed.sql` |
 | `migrate_from_bdpymes.sql` | Copia opcional de datos legacy a `pymesoft` |
+| `upgrade_configuracion.sql` | Agrega la tabla de identidad a una base `pymesoft` anterior |
 
 ## Importar
 
@@ -88,8 +89,23 @@ Cambia estas contraseñas antes de operar con datos reales.
 - Ventas: `ventas`, `venta_detalles`, `pagos_venta`, `metodos_pago`, `estados_venta`
 - Cartera: `cuentas_por_cobrar`, `pagos_cuenta`, `estados_cuenta`
 - Auditoría: `bitacora`
+- Configuración: `configuracion` (nombre del producto, colores e icono)
 
 Vistas: `v_inventario`, `v_stock_bajo`, `v_ventas_diarias`, `v_cartera`, `v_productos_mas_vendidos`, `v_ventas_por_usuario`.
+
+## Configuración de identidad
+
+La tabla `configuracion` guarda:
+
+| Clave | Valor inicial | Uso |
+|---|---|---|
+| `producto_nombre` | `Pymesoft` | Nombre visible en ventanas, menú, acceso y ticket |
+| `color_primario` | `#7CBEE8` | Botones y acentos principales |
+| `color_secundario` | `#FFD366` | Botones y superficies secundarias |
+| `color_acento` | `#A8D8F5` | Fondos y superficies de apoyo |
+| `logo_path` | `NULL` | Ruta del icono copiado a AppData |
+
+La pantalla **Configuración → Identidad del producto** permite editar el nombre, elegir un icono y seleccionar los tres colores con un selector RGB. El icono se copia a `%APPDATA%\Pymesoft\branding\logo.*` para que no dependa del archivo original.
 
 ## Nota sobre MySQL 8
 
