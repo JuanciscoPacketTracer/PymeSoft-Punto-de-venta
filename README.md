@@ -65,7 +65,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Acceso por roles.** El menú se adapta al rol del usuario que inicia sesión.
 - **Catálogos.** Clientes, proveedores, artículos y usuarios con operaciones CRUD desde formularios Windows Forms.
 - **Inventario básico.** Cada artículo guarda costo, precio de venta, existencia actual, stock mínimo y máximo.
-- **Ventas de mostrador.** Captura por código de artículo, cantidades, cálculo de subtotal, IVA del 16 % opcional y cambio.
+- **Ventas de mostrador.** Captura por código o selección desde un desplegable de artículos, cantidades, cálculo de subtotal, IVA del 16 % opcional y cambio.
 - **Venta a crédito.** Si el pago es menor al total, el saldo se guarda en `cuentas_por_cobrar`; los abonos posteriores se registran en `pagos_cuenta`.
 - **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
@@ -147,7 +147,7 @@ Se evaluaron alternativas como **Krypton Toolkit**, **ReaLTaiizor**, **Guna/Buni
 | Clientes y proveedores | RFC → Nombre → Dirección → Teléfono → Email → Guardar → Cancelar → búsqueda → grilla | Nuevo habilita campos y Guardar; Editar/Eliminar se habilitan al seleccionar una fila |
 | Artículos | Código → Descripción → precios → existencias → proveedor → acciones | El código solo se edita al crear; el mínimo debe ser menor al máximo; no se elimina un artículo con ventas |
 | Usuarios | Usuario → Contraseña → Rol → acciones | No se puede eliminar el usuario en sesión ni el último administrador |
-| Ventas | Cliente → Código → Cantidad → Agregar → carrito → IVA → Pago → Cobrar/Crédito | Cobrar se habilita cuando el pago cubre el total; Crédito solo para clientes que no son público general |
+| Ventas | Cliente → Código o descripción → Cantidad → Agregar → carrito → IVA → Pago → Cobrar/Crédito | El desplegable permite vender sin escáner; Cobrar se habilita cuando el pago cubre el total; Crédito solo para clientes que no son público general |
 | Reportes | Búsqueda → filtro → Actualizar → Exportar CSV o PDF → grilla | Exportar se habilita cuando hay filas |
 
 
@@ -346,7 +346,7 @@ Detalles relevantes:
 
 1. El usuario inicia sesión en `FrmAcceso`; se consulta `usuarios` y se abre `frmMenu`.
 2. En **Ventas**, se elige al cliente. El cliente `1` es **PÚBLICO EN GENERAL**.
-3. Se captura el código del artículo y se presiona `Enter`. El sistema muestra descripción y precio, y valida la existencia.
+3. Se captura el código del artículo y se presiona `Enter`, o se elige el artículo desde el desplegable de descripción. El sistema muestra el precio y valida la existencia.
 4. Se indica la cantidad y se presiona **Agregar**. El renglón aparece en el carrito; el inventario todavía no se descuenta.
 5. Se puede quitar un renglón, marcar **Incluir IVA (16 %)** y revisar subtotal, IVA y total.
 6. Se captura el pago. **Cobrar** se habilita cuando el pago cubre el total; si el cliente no es público general y el pago es menor, se habilita **Cargar a crédito**.
@@ -442,6 +442,7 @@ Cambios realizados al retomar el repositorio:
 - Se agregaron estados explícitos de botones en los catálogos (ver, nuevo, editar), validaciones y protecciones para no eliminar artículos con ventas, el usuario en sesión o el último administrador.
 - Se convirtieron los reportes en consultas con búsqueda, filtro y exportación CSV; Configuración ahora prueba la conexión a MySQL.
 - Se agregaron reportes PDF personalizados para artículos, clientes, proveedores y ventas, y una pestaña de reposición de existencias.
+- Se agregó un desplegable de artículos en Ventas para operar sin escáner, con búsqueda incremental por código o descripción.
 - Se completó el orden de tabulación y se omitieron los campos de solo lectura del recorrido con Tab.
 - Se normalizaron roles/permisos, productos, presentaciones, unidades, movimientos de inventario, ventas, pagos y cartera en la base `pymesoft`.
 

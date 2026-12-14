@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -18,6 +18,8 @@ namespace PymeSoft.UI.Controls
         private bool _hover;
         private bool _abierto;
         private string _placeholder = string.Empty;
+        private string _prefijo = string.Empty;
+        private DateTime _ultimaTecla = DateTime.MinValue;
 
         public UiComboBox()
         {
@@ -271,6 +273,7 @@ namespace PymeSoft.UI.Controls
             _dropDown.Height = alto;
 
             _lista.SelectedIndex = _inner.SelectedIndex;
+            _prefijo = string.Empty;
             _abierto = true;
             _dropDown.Show(this, new Point(0, Height + 2));
             _lista.Focus();
@@ -314,10 +317,33 @@ namespace PymeSoft.UI.Controls
                     _inner.SelectedIndex = _lista.SelectedIndex;
                 CerrarLista();
                 e.Handled = true;
+                return;
             }
-            else if (e.KeyCode == Keys.Escape)
+            if (e.KeyCode == Keys.Escape)
             {
                 CerrarLista();
+                e.Handled = true;
+                return;
+            }
+
+            // Búsqueda incremental por prefijo para listas largas (artículos).
+            char caracter = (char)e.KeyValue;
+            if (char.IsLetterOrDigit(caracter) || caracter == ' ')
+            {
+                if ((DateTime.Now - _ultimaTecla).TotalMilliseconds > 600)
+                    _prefijo = string.Empty;
+                _prefijo += char.ToLowerInvariant(caracter);
+                _ultimaTecla = DateTime.Now;
+
+                for (int i = 0; i < _lista.Items.Count; i++)
+                {
+                    string texto = Convert.ToString(_lista.Items[i]);
+                    if (texto != null && texto.ToLowerInvariant().IndexOf(_prefijo) >= 0)
+                    {
+                        _lista.SelectedIndex = i;
+                        break;
+                    }
+                }
                 e.Handled = true;
             }
         }

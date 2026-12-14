@@ -172,13 +172,12 @@ namespace PymeSoft
             this.txtCodigo.TabIndex = 2;
             this.txtCodigo.KeyPress += new KeyPressEventHandler(this.txtCodigo_KeyPress);
 
-            this.txtDescripcion = new UiTextBox();
-            this.txtDescripcion.Dock = DockStyle.Fill;
-            this.txtDescripcion.Margin = new Padding(10, 0, 10, 0);
-            this.txtDescripcion.ReadOnly = true;
-            this.txtDescripcion.PlaceholderText = "Descripción del artículo";
-            this.txtDescripcion.TabIndex = 3;
-            this.txtDescripcion.Inner.TabStop = false;
+            this.cbDescripcion = new UiComboBox();
+            this.cbDescripcion.Dock = DockStyle.Fill;
+            this.cbDescripcion.Margin = new Padding(10, 0, 10, 0);
+            this.cbDescripcion.PlaceholderText = "Selecciona un artículo...";
+            this.cbDescripcion.TabIndex = 3;
+            this.cbDescripcion.SelectedIndexChanged += new EventHandler(this.cbDescripcion_SelectedIndexChanged);
 
             this.txtCantidad = new UiTextBox();
             this.txtCantidad.Dock = DockStyle.Fill;
@@ -219,7 +218,7 @@ namespace PymeSoft
             this.captureGrid.Controls.Add(this.lblCantidad, 2, 0);
             this.captureGrid.Controls.Add(this.lblPrecio, 3, 0);
             this.captureGrid.Controls.Add(this.txtCodigo, 0, 1);
-            this.captureGrid.Controls.Add(this.txtDescripcion, 1, 1);
+            this.captureGrid.Controls.Add(this.cbDescripcion, 1, 1);
             this.captureGrid.Controls.Add(this.txtCantidad, 2, 1);
             this.captureGrid.Controls.Add(this.txtPrecio, 3, 1);
             this.captureGrid.Controls.Add(this.btnAgregar, 4, 1);
@@ -590,7 +589,7 @@ namespace PymeSoft
         private UiComboBox cbCliente;
         private UiTextBox txtTelefono;
         private UiTextBox txtCodigo;
-        private UiTextBox txtDescripcion;
+        private UiComboBox cbDescripcion;
         private UiTextBox txtCantidad;
         private UiTextBox txtPrecio;
         private UiTextBox txtPago;

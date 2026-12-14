@@ -17,6 +17,22 @@ namespace PymeSoft
         /// </summary>
         public static bool ModoPrueba = false;
 
+        private sealed class ArticuloItem
+        {
+            public int PresentacionId;
+            public string Codigo;
+            public string Descripcion;
+            public decimal Precio;
+            public decimal Costo;
+            public decimal Stock;
+            public decimal Minimo;
+
+            public override string ToString()
+            {
+                return Codigo + " · " + Descripcion;
+            }
+        }
+
         private sealed class ClienteItem
         {
             public int Id;
@@ -38,6 +54,7 @@ namespace PymeSoft
         private int _articuloPresentacionId;
         private string _articuloCodigo;
         private string _articuloDescripcion;
+        private ArticuloItem _articuloItem;
         private decimal _articuloPrecio;
         private decimal _articuloCosto;
         private decimal _subtotal;
@@ -45,6 +62,7 @@ namespace PymeSoft
         private decimal _total;
         private decimal _pago;
         private bool _cargandoCliente;
+        private bool _cargandoArticulos;
 
         public frmVentas(string login)
         {
@@ -111,6 +129,7 @@ namespace PymeSoft
 
         private void frmVentas_Load(object sender, EventArgs e)
         {
+            CargarArticulos();
             CargarClientes();
             NuevaVenta();
         }
@@ -167,11 +186,14 @@ namespace PymeSoft
             checkIVA.Enabled = false;
             txtPago.Enabled = false;
             txtCodigo.Clear();
-            txtDescripcion.Clear();
+            _cargandoArticulos = true;
+            cbDescripcion.SelectedIndex = -1;
+            _cargandoArticulos = false;
             txtPrecio.Clear();
             txtCantidad.Text = "1";
             _articuloCodigo = null;
             _articuloDescripcion = null;
+            _articuloItem = null;
             _articuloPrecio = 0m;
             _articuloCosto = 0m;
             _articuloStock = 0m;
@@ -187,11 +209,90 @@ namespace PymeSoft
             badgeFolio.Text = "FOLIO " + _folio;
             lblFechaHora.Text = DateTime.Now.ToString("dd/MM/yy · HH:mm");
             lblAyudaCaptura.ForeColor = Theme.TextoTenue;
-            lblAyudaCaptura.Text = "Captura el código y presiona Enter para buscar. Después indica la cantidad y agrega.";
+            lblAyudaCaptura.Text = "Escribe el código o selecciona un artículo de la lista. Después indica la cantidad y agrega.";
 
             dgCarrito.ClearSelection();
             ActualizarEstado();
             txtCodigo.Focus();
+        }
+
+        private void CargarArticulos()
+        {
+            _cargandoArticulos = true;
+            cbDescripcion.Items.Clear();
+
+            DataTable articulos = new miclase().Desplegar(
+                "SELECT pr.id, pr.sku, CONCAT(p.nombre, ' · ', pr.nombre) AS descripcion, " +
+                "pr.precio_venta, pr.precio_compra, pr.stock, pr.stock_min " +
+                "FROM presentaciones pr JOIN productos p ON p.id = pr.producto_id " +
+                "WHERE pr.activo=1 ORDER BY p.nombre, pr.nombre");
+
+            if (articulos != null)
+            {
+                foreach (DataRow fila in articulos.Rows)
+                {
+                    ArticuloItem item = new ArticuloItem();
+                    item.PresentacionId = Convert.ToInt32(fila["id"]);
+                    item.Codigo = fila["sku"].ToString();
+                    item.Descripcion = fila["descripcion"].ToString();
+                    item.Precio = Convert.ToDecimal(fila["precio_venta"]);
+                    item.Costo = Convert.ToDecimal(fila["precio_compra"]);
+                    item.Stock = Convert.ToDecimal(fila["stock"]);
+                    item.Minimo = Convert.ToDecimal(fila["stock_min"]);
+                    cbDescripcion.Items.Add(item);
+                }
+            }
+
+            cbDescripcion.SelectedIndex = -1;
+            _cargandoArticulos = false;
+        }
+
+        private ArticuloItem BuscarItem(string codigo)
+        {
+            foreach (object objeto in cbDescripcion.Items)
+            {
+                ArticuloItem item = objeto as ArticuloItem;
+                if (item != null && string.Equals(item.Codigo, codigo,
+                    StringComparison.OrdinalIgnoreCase))
+                    return item;
+            }
+            return null;
+        }
+
+        private bool SeleccionarArticulo(ArticuloItem item)
+        {
+            if (item == null)
+                return false;
+
+            _articuloItem = item;
+            _articuloPresentacionId = item.PresentacionId;
+            _articuloCodigo = item.Codigo;
+            _articuloDescripcion = item.Descripcion;
+            _articuloPrecio = item.Precio;
+            _articuloCosto = item.Costo;
+            _articuloStock = item.Stock;
+            _articuloMinimo = item.Minimo;
+
+            txtCodigo.Text = item.Codigo;
+            txtPrecio.Text = Ui.Moneda(item.Precio);
+            txtCantidad.Text = "1";
+
+            if (item.Stock <= 0)
+            {
+                MostrarMensaje("El artículo no tiene existencia disponible.", true);
+                return false;
+            }
+
+            MostrarMensaje("Artículo seleccionado. Indica la cantidad y presiona Agregar.", false);
+            txtCantidad.Focus();
+            txtCantidad.SelectAll();
+            return true;
+        }
+
+        private void cbDescripcion_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_cargandoArticulos) return;
+            SeleccionarArticulo(cbDescripcion.SelectedItem as ArticuloItem);
         }
 
         private bool BuscarProducto()
@@ -199,48 +300,50 @@ namespace PymeSoft
             string codigo = txtCodigo.Text.Trim();
             if (codigo.Length == 0)
             {
-                MostrarMensaje("Escribe el código de un artículo.", true);
+                MostrarMensaje("Escribe el código o selecciona un artículo de la lista.", true);
                 txtCodigo.Focus();
                 return false;
             }
 
-            DataTable articulo = new miclase().Desplegar(
-                "SELECT pr.id, CONCAT(p.nombre, ' · ', pr.nombre) AS descripcion, " +
-                "pr.precio_venta, pr.precio_compra, pr.stock, pr.stock_min " +
-                "FROM presentaciones pr JOIN productos p ON p.id = pr.producto_id " +
-                "WHERE pr.sku='" + codigo.Replace("'", "''") + "' AND pr.activo=1");
-
-            if (articulo == null || articulo.Rows.Count == 0)
+            ArticuloItem item = BuscarItem(codigo);
+            if (item == null)
             {
-                MostrarMensaje("No existe un artículo con el código " + codigo + ".", true);
-                txtCodigo.SelectAll();
-                return false;
+                DataTable articulo = new miclase().Desplegar(
+                    "SELECT pr.id, pr.sku, CONCAT(p.nombre, ' · ', pr.nombre) AS descripcion, " +
+                    "pr.precio_venta, pr.precio_compra, pr.stock, pr.stock_min " +
+                    "FROM presentaciones pr JOIN productos p ON p.id = pr.producto_id " +
+                    "WHERE pr.sku='" + codigo.Replace("'", "''") + "' AND pr.activo=1");
+
+                if (articulo == null || articulo.Rows.Count == 0)
+                {
+                    MostrarMensaje("No existe un artículo con el código " + codigo + ".", true);
+                    txtCodigo.SelectAll();
+                    return false;
+                }
+
+                DataRow fila = articulo.Rows[0];
+                item = new ArticuloItem();
+                item.PresentacionId = Convert.ToInt32(fila["id"]);
+                item.Codigo = fila["sku"].ToString();
+                item.Descripcion = fila["descripcion"].ToString();
+                item.Precio = Convert.ToDecimal(fila["precio_venta"]);
+                item.Costo = Convert.ToDecimal(fila["precio_compra"]);
+                item.Stock = Convert.ToDecimal(fila["stock"]);
+                item.Minimo = Convert.ToDecimal(fila["stock_min"]);
+
+                _cargandoArticulos = true;
+                cbDescripcion.Items.Add(item);
+                cbDescripcion.SelectedItem = item;
+                _cargandoArticulos = false;
+            }
+            else
+            {
+                _cargandoArticulos = true;
+                cbDescripcion.SelectedItem = item;
+                _cargandoArticulos = false;
             }
 
-            DataRow fila = articulo.Rows[0];
-            _articuloPresentacionId = Convert.ToInt32(fila["id"]);
-            _articuloCodigo = codigo;
-            _articuloDescripcion = fila["descripcion"].ToString();
-            _articuloPrecio = Convert.ToDecimal(fila["precio_venta"]);
-            _articuloCosto = Convert.ToDecimal(fila["precio_compra"]);
-            _articuloStock = Convert.ToDecimal(fila["stock"]);
-            _articuloMinimo = Convert.ToDecimal(fila["stock_min"]);
-
-            if (_articuloStock <= 0)
-            {
-                MostrarMensaje("El artículo no tiene existencia disponible.", true);
-                txtDescripcion.Text = _articuloDescripcion;
-                txtPrecio.Text = Ui.Moneda(_articuloPrecio);
-                return false;
-            }
-
-            txtDescripcion.Text = _articuloDescripcion;
-            txtPrecio.Text = Ui.Moneda(_articuloPrecio);
-            txtCantidad.Text = "1";
-            MostrarMensaje("Artículo encontrado. Indica la cantidad y presiona Agregar.", false);
-            txtCantidad.Focus();
-            txtCantidad.SelectAll();
-            return true;
+            return SeleccionarArticulo(item);
         }
 
         private void AgregarProducto()
@@ -309,15 +412,21 @@ namespace PymeSoft
             else
                 MostrarMensaje("Artículo agregado al carrito.", false);
 
+            if (_articuloItem != null)
+                _articuloItem.Stock = Math.Max(0m, _articuloItem.Stock - cantidad);
+
             _articuloCodigo = null;
             _articuloDescripcion = null;
+            _articuloItem = null;
             _articuloPrecio = 0m;
             _articuloCosto = 0m;
             _articuloStock = 0m;
             _articuloMinimo = 0m;
             _articuloPresentacionId = 0;
             txtCodigo.Clear();
-            txtDescripcion.Clear();
+            _cargandoArticulos = true;
+            cbDescripcion.SelectedIndex = -1;
+            _cargandoArticulos = false;
             txtPrecio.Clear();
             txtCantidad.Text = "1";
             dgCarrito.ClearSelection();
@@ -675,6 +784,7 @@ namespace PymeSoft
                     catch (Exception ex)
                     {
                         transaccion.Rollback();
+                        CargarArticulos();
                         if (!ModoPrueba)
                         {
                             MessageBox.Show(this, "No se pudo registrar la venta.\n" + ex.Message,
