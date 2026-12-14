@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -17,6 +17,9 @@ namespace PymeSoft.UI
     public static class Ui
     {
         private static Image _logo;
+        private static string _logoPathCache;
+        private static Icon _icono;
+        private static string _iconoPathCache;
 
         public static GraphicsPath RoundedRect(Rectangle bounds, int radius)
         {
@@ -145,21 +148,120 @@ namespace PymeSoft.UI
 
         public static Image Logo()
         {
-            if (_logo == null)
+            string ruta = string.IsNullOrWhiteSpace(PymeSoft.AppConfig.LogoPath)
+                ? PymeSoft.AppConfig.RutaLogoPredeterminada()
+                : PymeSoft.AppConfig.LogoPath;
+
+            if (_logo != null && string.Equals(_logoPathCache, ruta, StringComparison.OrdinalIgnoreCase))
+                return _logo;
+
+            _logo = CargarImagen(ruta);
+            _logoPathCache = ruta;
+
+            if (_logo == null && !string.Equals(ruta,
+                PymeSoft.AppConfig.RutaLogoPredeterminada(), StringComparison.OrdinalIgnoreCase))
+            {
+                ruta = PymeSoft.AppConfig.RutaLogoPredeterminada();
+                _logo = CargarImagen(ruta);
+                _logoPathCache = ruta;
+            }
+            return _logo;
+        }
+
+        public static void InvalidarLogo()
+        {
+            _logo = null;
+            _logoPathCache = null;
+            if (_icono != null)
+                _icono.Dispose();
+            _icono = null;
+            _iconoPathCache = null;
+        }
+
+        /// <summary>
+        /// Devuelve una copia del icono configurado para que cada formulario
+        /// pueda disponerla sin afectar a los demás. Si no hay icono propio,
+        /// el formulario conserva el icono predeterminado.
+        /// </summary>
+        public static Icon Icono()
+        {
+            string ruta = PymeSoft.AppConfig.LogoPath;
+            if (string.IsNullOrWhiteSpace(ruta) || !File.Exists(ruta))
+                return null;
+
+            if (_icono != null && string.Equals(_iconoPathCache, ruta, StringComparison.OrdinalIgnoreCase))
+                return (Icon)_icono.Clone();
+
+            Icon cargado = null;
+            try
+            {
+                if (string.Equals(Path.GetExtension(ruta), ".ico", StringComparison.OrdinalIgnoreCase))
+                {
+                    cargado = new Icon(ruta);
+                }
+                else
+                {
+                    using (Image imagen = CargarImagen(ruta))
+                    {
+                        if (imagen == null)
+                            return null;
+                        using (Bitmap bitmap = new Bitmap(imagen, new Size(32, 32)))
+                        {
+                            IntPtr handle = bitmap.GetHicon();
+                            cargado = Icon.FromHandle(handle);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                return null;
+            }
+
+            if (_icono != null)
+                _icono.Dispose();
+            _icono = cargado;
+            _iconoPathCache = ruta;
+            return (Icon)_icono.Clone();
+        }
+
+        public static void AplicarIcono(Form formulario)
+        {
+            try
+            {
+                Icon icono = Icono();
+                if (icono != null)
+                    formulario.Icon = icono;
+            }
+            catch
+            {
+                // Se conserva el icono predeterminado del ejecutable.
+            }
+        }
+
+        public static Image CargarImagen(string ruta)
+        {
+            if (string.IsNullOrWhiteSpace(ruta) || !File.Exists(ruta))
+                return null;
+
+            try
+            {
+                using (FileStream stream = File.OpenRead(ruta))
+                using (Image image = Image.FromStream(stream))
+                    return new Bitmap(image);
+            }
+            catch
             {
                 try
                 {
-                    string path = Path.Combine(Application.StartupPath, "PyMeSoft_Punto_de_Venta.png");
-                    using (FileStream stream = File.OpenRead(path))
-                    using (Image image = Image.FromStream(stream))
-                        _logo = new Bitmap(image);
+                    using (Icon icon = new Icon(ruta))
+                        return icon.ToBitmap();
                 }
                 catch
                 {
-                    _logo = null;
+                    return null;
                 }
             }
-            return _logo;
         }
 
         public static void FiltrarGrid(DataGridView grid, string texto)

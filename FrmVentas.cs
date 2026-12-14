@@ -711,7 +711,7 @@ namespace PymeSoft
                 ticket.MaxChar = 35;
                 ticket.MaxCharDescription = 20;
 
-                ticket.AddHeaderLine("PymeSoft · Punto de venta");
+                ticket.AddHeaderLine(AppConfig.NombreProducto + " · Punto de venta");
                 ticket.AddHeaderLine("Miguel Alemán #123");
                 ticket.AddHeaderLine("Tel: 6734532934");
                 ticket.AddHeaderLine("Fecha: " + DateTime.Now.ToString("dd/MM/yyyy"));

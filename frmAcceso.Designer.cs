@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -33,7 +33,7 @@ namespace PymeSoft
             this.MaximizeBox = false;
             this.MinimizeBox = true;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.Text = "PymeSoft · Acceso";
+            this.Text = "Pymesoft · Acceso";
             this.KeyPreview = true;
 
             this.panelMarca = new Panel();
@@ -57,7 +57,7 @@ namespace PymeSoft
             this.lblMarca.ForeColor = Theme.AzulProfundo;
             this.lblMarca.BackColor = Color.Transparent;
             this.lblMarca.TextAlign = ContentAlignment.MiddleCenter;
-            this.lblMarca.Text = "PymeSoft";
+            this.lblMarca.Text = "Pymesoft";
 
             this.lblMarcaSub = new Label();
             this.lblMarcaSub.AutoSize = false;
@@ -87,7 +87,7 @@ namespace PymeSoft
             this.lblPieMarca.ForeColor = Theme.AzulTexto;
             this.lblPieMarca.BackColor = Color.Transparent;
             this.lblPieMarca.TextAlign = ContentAlignment.MiddleCenter;
-            this.lblPieMarca.Text = "PymeSoft · 2026";
+            this.lblPieMarca.Text = "Pymesoft · 2026";
 
             this.panelMarca.Controls.Add(this.lblPieMarca);
             this.panelMarca.Controls.Add(this.lblTagline);

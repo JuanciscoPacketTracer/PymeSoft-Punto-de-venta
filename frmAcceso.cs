@@ -11,6 +11,12 @@ namespace PymeSoft
         public FrmAcceso()
         {
             InitializeComponent();
+            Text = AppConfig.NombreProducto + " · Acceso";
+            lblMarca.Text = AppConfig.NombreProducto;
+            lblPieMarca.Text = AppConfig.NombreProducto + " · 2026";
+            Image logo = Ui.Logo();
+            pbLogo.Image = logo == null ? null : new Bitmap(logo);
+            Ui.AplicarIcono(this);
             ActualizarBoton();
         }
 

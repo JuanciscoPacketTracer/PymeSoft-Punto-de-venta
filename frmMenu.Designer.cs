@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -31,7 +31,7 @@ namespace PymeSoft
             this.MinimumSize = new Size(1180, 680);
             this.Font = Theme.Cuerpo;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.Text = "PymeSoft · Inicio";
+            this.Text = "Pymesoft · Inicio";
             this.KeyPreview = true;
 
             this.sidebar = new Panel();
@@ -64,12 +64,12 @@ namespace PymeSoft
 
             this.lblMarca = new Label();
             this.lblMarca.AutoSize = false;
-            this.lblMarca.Location = new Point(70, 18);
-            this.lblMarca.Size = new Size(150, 24);
+            this.lblMarca.Location = new Point(68, 18);
+            this.lblMarca.Size = new Size(170, 24);
             this.lblMarca.Font = new Font(Theme.FontName, 14f, FontStyle.Bold);
             this.lblMarca.ForeColor = Theme.Texto;
             this.lblMarca.BackColor = Color.Transparent;
-            this.lblMarca.Text = "PymeSoft";
+            this.lblMarca.Text = "Pymesoft";
 
             this.lblMarcaSub = new Label();
             this.lblMarcaSub.AutoSize = false;

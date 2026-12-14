@@ -70,6 +70,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
 - **Reportes.** Reporte general de artículos (con filtro por proveedor) y de clientes, con búsqueda y exportación a CSV.
+- **Configuración de identidad.** Permite cambiar el nombre del producto (por defecto `Pymesoft`), el icono y los tres colores principales; el selector de color usa canales RGB. Los cambios se guardan en `configuracion` y se aplican al menú, acceso, pantallas y ticket.
 - **Configuración.** Muestra los datos de conexión y permite comprobar la conexión a MySQL.
 - **Interfaz unificada.** Tema azul/amarillo pastel, controles redondeados, iconos, tarjetas y orden de tabulación explícito.
 
@@ -102,7 +103,7 @@ La interfaz se rediseñó en 2026 con una identidad **azul y amarillo pastel**, 
 
 | Archivo | Responsabilidad |
 |---|---|
-| `UI/Theme.cs` | Paleta semántica, tipografía y medidas; valores inmutables |
+| `UI/Theme.cs` | Paleta semántica configurable, tipografía y medidas |
 | `UI/Icons.cs` | Glifos MDL2 centralizados para no repetir códigos |
 | `UI/Ui.cs` | Dibujo de esquinas redondeadas, tarjetas, grillas y formato de moneda |
 | `UI/UiPage.cs` | Shell común: encabezado, botón Volver, acciones y área de contenido |
@@ -115,7 +116,7 @@ La interfaz se rediseñó en 2026 con una identidad **azul y amarillo pastel**, 
 
 La clase anterior `Estilos` concentraba colores y comportamiento en métodos estáticos y suscribía eventos anónimos a cada control. Eso impide quitar los manejadores, no cubre los estados deshabilitado/presionado y no resuelve la ubicación de los controles. El rediseño separa responsabilidades:
 
-- `Theme` contiene solo tokens (no lógica).
+- `Theme` contiene los tokens visuales; `Theme.Aplicar` deriva la paleta a partir de los tres colores configurados.
 - Cada control encapsula su dibujo y su estado.
 - `UiPage` y los contenedores `TableLayoutPanel`/`FlowLayoutPanel` resuelven posición y jerarquía.
 - Cada formulario declara su máquina de estados (`Ver`, `Nuevo`, `Editar`) y su orden de tabulación.
@@ -160,7 +161,8 @@ PymeSoft/
 │   ├── inventory_seed.sql       # Inventario generado
 │   ├── generate_inventory.py    # Lista fuente del inventario
 │   ├── README.md                # Detalle del esquema y la migración
-│   └── migrate_from_bdpymes.sql # Migración opcional desde la base anterior
+│   ├── migrate_from_bdpymes.sql # Migración opcional desde la base anterior
+│   └── upgrade_configuracion.sql # Identidad en bases pymesoft anteriores
 ├── lib/
 │   ├── desarrollofacil.dll      # Dependencia legado de reportes
 │   └── MySql.Data.dll           # Conector MySQL 6.5.4
@@ -173,6 +175,8 @@ PymeSoft/
 ├── Properties/                  # AssemblyInfo, Resources y Settings
 ├── Resources/                   # Imágenes del proyecto y logo del ticket
 ├── ClsServidor.cs               # Datos de conexión usados por el respaldo
+├── AppConfig.cs                 # Identidad del producto (nombre, colores e icono)
+├── ColorRgbDialog.cs            # Selector RGB
 ├── ClsTicket.cs                 # Construcción e impresión del ticket
 ├── miclase.cs                   # Acceso a datos y utilidades (conexión, SQL, folios)
 ├── Seguridad.cs                 # Hash SHA-256 de contraseñas
@@ -185,7 +189,7 @@ PymeSoft/
 ├── frmUsuarios.cs               # CRUD de usuarios y roles
 ├── FrmVentas.cs                 # Punto de venta, crédito e impresión
 ├── frmRGA.cs / frmRGC.cs        # Reportes de artículos y clientes
-├── FrmConfig.cs                 # Conexión y acerca de
+├── FrmConfig.cs                 # Conexión e identidad del producto
 ├── rga.rdlc / rga.xsd           # Definición de reporte y dataset
 ├── PymeSoft.csproj
 └── PymeSoft.sln
@@ -212,7 +216,7 @@ cd PymeSoft
 
 ### 2. Crear e importar la base de datos
 
-El script crea la base **`pymesoft`**, 22 tablas, 6 vistas, roles/permisos, 106 productos y 148 presentaciones de inventario:
+El script crea la base **`pymesoft`**, 23 tablas, 6 vistas, roles/permisos, 106 productos y 148 presentaciones de inventario:
 
 ```bash
 mysql -u root -p < db/pymesoft.sql
@@ -323,6 +327,7 @@ La base nueva se llama `pymesoft` y usa claves foráneas, `DECIMAL`, `DATE`/`DAT
 | `pagos_venta` | Pagos de una venta (efectivo, tarjeta, transferencia) |
 | `cuentas_por_cobrar`, `pagos_cuenta` | Cartera y abonos por cliente |
 | `bitacora` | Registro de acciones relevantes |
+| `configuracion` | Nombre del producto, colores e icono personalizados |
 
 Vistas de apoyo: `v_inventario`, `v_stock_bajo`, `v_ventas_diarias`, `v_cartera`, `v_productos_mas_vendidos` y `v_ventas_por_usuario`.
 

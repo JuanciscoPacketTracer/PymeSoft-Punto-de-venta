@@ -23,6 +23,11 @@ namespace PymeSoft
         {
             InitializeComponent();
             ingreso = login;
+            Text = AppConfig.NombreProducto + " · Inicio";
+            lblMarca.Text = AppConfig.NombreProducto;
+            Image logo = Ui.Logo();
+            pbLogo.Image = logo == null ? null : new Bitmap(logo);
+            Ui.AplicarIcono(this);
             FormClosed += delegate { if (!_navegando) Application.Exit(); };
         }
 

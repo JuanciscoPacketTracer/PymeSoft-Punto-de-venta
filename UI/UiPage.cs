@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI.Controls;
@@ -20,7 +20,8 @@ namespace PymeSoft.UI
 
         public UiPage()
         {
-            Text = "PymeSoft";
+            Text = PymeSoft.AppConfig.NombreProducto;
+            Ui.AplicarIcono(this);
             BackColor = Theme.Fondo;
             Font = Theme.Cuerpo;
             StartPosition = FormStartPosition.CenterScreen;
@@ -99,7 +100,7 @@ namespace PymeSoft.UI
         {
             TitleLabel.Text = title;
             SubtitleLabel.Text = subtitle;
-            Text = title + " · PymeSoft";
+            Text = title + " · " + PymeSoft.AppConfig.NombreProducto;
         }
     }
 }
