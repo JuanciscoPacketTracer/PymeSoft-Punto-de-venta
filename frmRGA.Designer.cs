@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -46,12 +46,13 @@ namespace PymeSoft
             this.filtrosLayout = new TableLayoutPanel();
             this.filtrosLayout.Dock = DockStyle.Fill;
             this.filtrosLayout.BackColor = Color.Transparent;
-            this.filtrosLayout.ColumnCount = 4;
+            this.filtrosLayout.ColumnCount = 5;
             this.filtrosLayout.RowCount = 2;
             this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250F));
-            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F));
-            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
             this.filtrosLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.filtrosLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
 
@@ -96,11 +97,20 @@ namespace PymeSoft
             this.btnExportar = new UiButton();
             this.btnExportar.Dock = DockStyle.Fill;
             this.btnExportar.Kind = UiButtonKind.Primary;
-            this.btnExportar.Text = "Exportar CSV";
+            this.btnExportar.Text = "CSV";
             this.btnExportar.IconGlyph = Icons.Guardar;
-            this.btnExportar.Margin = new Padding(0);
+            this.btnExportar.Margin = new Padding(0, 0, 6, 0);
             this.btnExportar.TabIndex = 3;
             this.btnExportar.Click += new EventHandler(this.btnExportar_Click);
+
+            this.btnPdf = new UiButton();
+            this.btnPdf.Dock = DockStyle.Fill;
+            this.btnPdf.Kind = UiButtonKind.Accent;
+            this.btnPdf.Text = "PDF";
+            this.btnPdf.IconGlyph = Icons.Imprimir;
+            this.btnPdf.Margin = new Padding(0);
+            this.btnPdf.TabIndex = 4;
+            this.btnPdf.Click += new EventHandler(this.btnPdf_Click);
 
             this.filtrosLayout.Controls.Add(this.lblBuscar, 0, 0);
             this.filtrosLayout.Controls.Add(this.lblProveedor, 1, 0);
@@ -108,6 +118,7 @@ namespace PymeSoft
             this.filtrosLayout.Controls.Add(this.cbProveedor, 1, 1);
             this.filtrosLayout.Controls.Add(this.btnActualizar, 2, 1);
             this.filtrosLayout.Controls.Add(this.btnExportar, 3, 1);
+            this.filtrosLayout.Controls.Add(this.btnPdf, 4, 1);
             this.cardFiltros.Controls.Add(this.filtrosLayout);
 
             this.cardReporte = new UiCard();
@@ -162,7 +173,128 @@ namespace PymeSoft
 
             this.root.Controls.Add(this.cardFiltros, 0, 0);
             this.root.Controls.Add(this.cardReporte, 0, 1);
-            this.Content.Controls.Add(this.root);
+
+            this.tabs = new TabControl();
+            this.tabs.Dock = DockStyle.Fill;
+            this.tabs.Font = Theme.Cuerpo;
+            this.tabs.BackColor = Theme.Fondo;
+            this.tabReporte = new TabPage("Reporte de artículos");
+            this.tabReporte.BackColor = Theme.Fondo;
+            this.tabReporte.Padding = new Padding(0);
+            this.tabReporte.Controls.Add(this.root);
+
+            this.tabReposicion = new TabPage("Productos a restablecer");
+            this.tabReposicion.BackColor = Theme.Fondo;
+            this.tabReposicion.Padding = new Padding(0);
+
+            this.cardReposicion = new UiCard();
+            this.cardReposicion.Dock = DockStyle.Fill;
+            this.cardReposicion.Padding = new Padding(18, 14, 18, 18);
+            this.cardReposicion.Margin = new Padding(0);
+
+            this.reposicionLayout = new TableLayoutPanel();
+            this.reposicionLayout.Dock = DockStyle.Fill;
+            this.reposicionLayout.BackColor = Color.Transparent;
+            this.reposicionLayout.ColumnCount = 1;
+            this.reposicionLayout.RowCount = 3;
+            this.reposicionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.reposicionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+            this.reposicionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.reposicionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+
+            this.repoTop = new TableLayoutPanel();
+            this.repoTop.Dock = DockStyle.Fill;
+            this.repoTop.BackColor = Color.Transparent;
+            this.repoTop.ColumnCount = 3;
+            this.repoTop.RowCount = 1;
+            this.repoTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.repoTop.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            this.repoTop.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 124F));
+            this.repoTop.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            this.lblRepoInfo = new Label();
+            this.lblRepoInfo.Dock = DockStyle.Fill;
+            this.lblRepoInfo.Font = Theme.Cuerpo;
+            this.lblRepoInfo.ForeColor = Theme.TextoSecundario;
+            this.lblRepoInfo.BackColor = Color.Transparent;
+            this.lblRepoInfo.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblRepoInfo.Text = "Selecciona un producto, indica la cantidad y agrega existencias.";
+
+            this.chkSoloBajo = new UiCheckBox();
+            this.chkSoloBajo.Text = "Solo bajo mínimo";
+            this.chkSoloBajo.Checked = true;
+            this.chkSoloBajo.AutoSize = false;
+            this.chkSoloBajo.Size = new Size(150, 26);
+            this.chkSoloBajo.Margin = new Padding(10, 10, 10, 0);
+            this.chkSoloBajo.TabIndex = 5;
+            this.chkSoloBajo.CheckedChanged += new EventHandler(this.chkSoloBajo_CheckedChanged);
+
+            this.btnRecargarRepo = new UiButton();
+            this.btnRecargarRepo.Dock = DockStyle.Fill;
+            this.btnRecargarRepo.Kind = UiButtonKind.Outline;
+            this.btnRecargarRepo.Text = "Actualizar";
+            this.btnRecargarRepo.IconGlyph = Icons.Actualizar;
+            this.btnRecargarRepo.Margin = new Padding(0, 4, 0, 4);
+            this.btnRecargarRepo.TabIndex = 6;
+            this.btnRecargarRepo.Click += new EventHandler(this.btnRecargarRepo_Click);
+
+            this.repoTop.Controls.Add(this.lblRepoInfo, 0, 0);
+            this.repoTop.Controls.Add(this.chkSoloBajo, 1, 0);
+            this.repoTop.Controls.Add(this.btnRecargarRepo, 2, 0);
+
+            this.dgReposicion = new DataGridView();
+            this.dgReposicion.Dock = DockStyle.Fill;
+            this.dgReposicion.Margin = new Padding(0, 4, 0, 8);
+            this.dgReposicion.TabIndex = 7;
+            this.dgReposicion.SelectionChanged += new EventHandler(this.dgReposicion_SelectionChanged);
+
+            this.repoBottom = new TableLayoutPanel();
+            this.repoBottom.Dock = DockStyle.Fill;
+            this.repoBottom.BackColor = Color.Transparent;
+            this.repoBottom.ColumnCount = 3;
+            this.repoBottom.RowCount = 1;
+            this.repoBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.repoBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+            this.repoBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190F));
+            this.repoBottom.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            this.lblRepoSeleccion = new Label();
+            this.lblRepoSeleccion.Dock = DockStyle.Fill;
+            this.lblRepoSeleccion.Font = Theme.Pequena;
+            this.lblRepoSeleccion.ForeColor = Theme.TextoSecundario;
+            this.lblRepoSeleccion.BackColor = Color.Transparent;
+            this.lblRepoSeleccion.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblRepoSeleccion.Text = "Selecciona un producto de la lista.";
+
+            this.txtRepoCantidad = new UiTextBox();
+            this.txtRepoCantidad.PlaceholderText = "Cantidad";
+            this.txtRepoCantidad.Dock = DockStyle.Fill;
+            this.txtRepoCantidad.Margin = new Padding(8, 7, 8, 7);
+            this.txtRepoCantidad.TabIndex = 8;
+            this.txtRepoCantidad.KeyPress += new KeyPressEventHandler(this.txtRepoCantidad_KeyPress);
+
+            this.btnReponer = new UiButton();
+            this.btnReponer.Dock = DockStyle.Fill;
+            this.btnReponer.Kind = UiButtonKind.Primary;
+            this.btnReponer.Text = "Agregar existencias";
+            this.btnReponer.IconGlyph = Icons.Agregar;
+            this.btnReponer.Margin = new Padding(0, 7, 0, 7);
+            this.btnReponer.TabIndex = 9;
+            this.btnReponer.Click += new EventHandler(this.btnReponer_Click);
+
+            this.repoBottom.Controls.Add(this.lblRepoSeleccion, 0, 0);
+            this.repoBottom.Controls.Add(this.txtRepoCantidad, 1, 0);
+            this.repoBottom.Controls.Add(this.btnReponer, 2, 0);
+
+            this.reposicionLayout.Controls.Add(this.repoTop, 0, 0);
+            this.reposicionLayout.Controls.Add(this.dgReposicion, 0, 1);
+            this.reposicionLayout.Controls.Add(this.repoBottom, 0, 2);
+            this.cardReposicion.Controls.Add(this.reposicionLayout);
+            this.tabReposicion.Controls.Add(this.cardReposicion);
+            this.tabs.TabPages.Add(this.tabReporte);
+            this.tabs.TabPages.Add(this.tabReposicion);
+
+            this.Content.Controls.Add(this.tabs);
 
             this.Load += new EventHandler(this.frmRGA_Load);
             this.FormClosing += new FormClosingEventHandler(this.frmRGA_FormClosing);
@@ -184,6 +316,21 @@ namespace PymeSoft
         private UiComboBox cbProveedor;
         private UiButton btnActualizar;
         private UiButton btnExportar;
+        private UiButton btnPdf;
         private DataGridView dgReporte;
+        private TabControl tabs;
+        private TabPage tabReporte;
+        private TabPage tabReposicion;
+        private UiCard cardReposicion;
+        private TableLayoutPanel reposicionLayout;
+        private TableLayoutPanel repoTop;
+        private TableLayoutPanel repoBottom;
+        private Label lblRepoInfo;
+        private Label lblRepoSeleccion;
+        private UiCheckBox chkSoloBajo;
+        private UiTextBox txtRepoCantidad;
+        private UiButton btnRecargarRepo;
+        private UiButton btnReponer;
+        private DataGridView dgReposicion;
     }
 }

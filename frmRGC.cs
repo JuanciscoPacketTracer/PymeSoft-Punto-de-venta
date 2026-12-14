@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
@@ -133,6 +133,48 @@ namespace PymeSoft
             if (texto.IndexOf(',') >= 0 || texto.IndexOf('"') >= 0 || texto.IndexOf('\n') >= 0)
                 return "\"" + texto.Replace("\"", "\"\"") + "\"";
             return texto;
+        }
+
+        private void btnPdf_Click(object sender, EventArgs e)
+        {
+            if (_tabla == null || _tabla.DefaultView.Count == 0)
+            {
+                MessageBox.Show(this, "No hay datos para exportar.", "Reporte de clientes",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (SaveFileDialog dialogo = new SaveFileDialog())
+            {
+                dialogo.Filter = "Archivo PDF (*.pdf)|*.pdf";
+                dialogo.FileName = "reporte_clientes_" + DateTime.Now.ToString("yyyyMMdd") + ".pdf";
+                if (dialogo.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                Cursor anterior = Cursor;
+                Cursor = Cursors.WaitCursor;
+                try
+                {
+                    DataTable filtrada = _tabla.DefaultView.ToTable();
+                    string[] columnas = new string[] { "RFC", "Nombre", "Dirección", "Teléfono", "Email" };
+                    float[] pesos = new float[] { 16F, 28F, 28F, 13F, 15F };
+                    string[] formatos = new string[] { null, null, null, null, null };
+                    ReportePdf.Generar(dialogo.FileName, "Reporte de clientes",
+                        "Cartera de clientes activos", filtrada, columnas, pesos, formatos,
+                        filtrada.Rows.Count + " clientes");
+                    MessageBox.Show(this, "Reporte PDF generado correctamente.", "Reporte de clientes",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudo generar el PDF.\n" + ex.Message,
+                        "Reporte de clientes", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    Cursor = anterior;
+                }
+            }
         }
 
         private void frmRGC_FormClosing(object sender, FormClosingEventArgs e)

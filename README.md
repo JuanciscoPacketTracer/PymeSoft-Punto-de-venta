@@ -49,7 +49,7 @@ El proyecto nació como un ejercicio académico y se retoma en 2026 con un alcan
 | Punto de venta | Funcional | Carrito, IVA opcional, pago en efectivo o crédito |
 | Ticket e impresión | Funcional | Ticket angosto con logo; impresora configurada en código |
 | Respaldo de base de datos | Funcional | Genera un `.sql` en `Respaldos/` con `mysqldump` |
-| Reportes | Funcional | Consulta de artículos y clientes con búsqueda, filtro y exportación CSV |
+| Reportes | Funcional | Artículos, clientes, proveedores y ventas; búsqueda, filtro, CSV y PDF con identidad del producto |
 | Configuración | Funcional | Consulta la conexión y permite probarla; la edición queda pendiente |
 | KPIs y tablero | Planeado | Alcance principal de la reactivación 2026 |
 | Pruebas automatizadas | No implementado | Sin proyecto de pruebas |
@@ -69,7 +69,8 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Venta a crédito.** Si el pago es menor al total, el saldo se guarda en `cuentas_por_cobrar`; los abonos posteriores se registran en `pagos_cuenta`.
 - **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
-- **Reportes.** Reporte general de artículos (con filtro por proveedor) y de clientes, con búsqueda y exportación a CSV.
+- **Reportes.** Artículos (con filtro por proveedor), clientes, proveedores y ventas, con búsqueda, exportación CSV y PDF personalizado con nombre, logo y colores del producto.
+- **Productos a restablecer.** Pestaña dentro del reporte de artículos para localizar productos bajo mínimo o todo el catálogo, seleccionar uno y agregar existencias con su movimiento de inventario.
 - **Configuración de identidad.** Permite cambiar el nombre del producto (por defecto `Pymesoft`), el icono y los tres colores principales; el selector de color usa canales RGB. El logo se convierte automáticamente a un `.ico` multirresolución para ventanas y barra de tareas. Los cambios se guardan en `configuracion` y se aplican al menú, acceso, pantallas y ticket.
 - **Configuración.** Muestra los datos de conexión y permite comprobar la conexión a MySQL.
 - **Interfaz unificada.** Tema azul/amarillo pastel, controles redondeados, iconos, tarjetas y orden de tabulación explícito.
@@ -89,7 +90,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 | Plataforma | .NET Framework 4.0, compilación `x86` |
 | Base de datos | MySQL 8.0 o superior |
 | Conector | `MySql.Data` 6.5.4 (incluido en `lib/`) |
-| Reportes | Consultas SQL, `DataGridView` y exportación CSV; RDLC y `desarrollofacil` quedan como legado |
+| Reportes | Consultas SQL, `DataGridView`, exportación CSV y PDF propio; RDLC y `desarrollofacil` quedan como legado |
 | Impresión | `System.Drawing.Printing` (ticket de 80 mm) |
 | Control de versiones | Git |
 
@@ -147,7 +148,7 @@ Se evaluaron alternativas como **Krypton Toolkit**, **ReaLTaiizor**, **Guna/Buni
 | Artículos | Código → Descripción → precios → existencias → proveedor → acciones | El código solo se edita al crear; el mínimo debe ser menor al máximo; no se elimina un artículo con ventas |
 | Usuarios | Usuario → Contraseña → Rol → acciones | No se puede eliminar el usuario en sesión ni el último administrador |
 | Ventas | Cliente → Código → Cantidad → Agregar → carrito → IVA → Pago → Cobrar/Crédito | Cobrar se habilita cuando el pago cubre el total; Crédito solo para clientes que no son público general |
-| Reportes | Búsqueda → filtro → Actualizar → Exportar CSV → grilla | Exportar se habilita cuando hay filas |
+| Reportes | Búsqueda → filtro → Actualizar → Exportar CSV o PDF → grilla | Exportar se habilita cuando hay filas |
 
 
 
@@ -189,6 +190,8 @@ PymeSoft/
 ├── frmUsuarios.cs               # CRUD de usuarios y roles
 ├── FrmVentas.cs                 # Punto de venta, crédito e impresión
 ├── frmRGA.cs / frmRGC.cs        # Reportes de artículos y clientes
+├── frmRGP.cs / frmRGV.cs        # Reportes de proveedores y ventas
+├── ReportePdf.cs                # Generador PDF con logo y colores del producto
 ├── FrmConfig.cs                 # Conexión e identidad del producto
 ├── rga.rdlc / rga.xsd           # Definición de reporte y dataset
 ├── PymeSoft.csproj
@@ -402,7 +405,7 @@ El objetivo es que el punto de venta no solo registre operaciones, sino que las 
 | Inventario | `presentaciones.stock` y `movimientos_inventario` se actualizan en la misma transacción de venta | Correcto en ventas; las entradas manuales aún no tienen UI |
 | Dinero | `DECIMAL(12,2)` en `pymesoft`; los datos legacy migrados conservan su valor | Sin errores de redondeo en el esquema nuevo |
 | Fechas | `DATE`/`DATETIME` en `pymesoft` | Reportes y KPIs más confiables |
-| Reportes | Consultas directas y CSV; falta el tablero de KPIs | Capa analítica pendiente |
+| Reportes | Consultas directas, CSV y PDF; falta el tablero de KPIs | Capa analítica pendiente |
 | Autenticación | SHA-256 simple; no es un hash de contraseñas recomendado para producción | Migrar a PBKDF2, bcrypt o Argon2 |
 | Interfaz | Los diálogos de confirmación siguen siendo `MessageBox` nativos | Ruptura menor con la identidad visual |
 | Impresión | Impresora y datos de la tienda fijos en el código | Requiere recompilar para cambiar |
@@ -438,6 +441,7 @@ Cambios realizados al retomar el repositorio:
 - Se reemplazaron las cinco listas sincronizadas de Ventas por un carrito en `DataGridView` y se movió el descuento de inventario al momento de cobrar.
 - Se agregaron estados explícitos de botones en los catálogos (ver, nuevo, editar), validaciones y protecciones para no eliminar artículos con ventas, el usuario en sesión o el último administrador.
 - Se convirtieron los reportes en consultas con búsqueda, filtro y exportación CSV; Configuración ahora prueba la conexión a MySQL.
+- Se agregaron reportes PDF personalizados para artículos, clientes, proveedores y ventas, y una pestaña de reposición de existencias.
 - Se completó el orden de tabulación y se omitieron los campos de solo lectura del recorrido con Tab.
 - Se normalizaron roles/permisos, productos, presentaciones, unidades, movimientos de inventario, ventas, pagos y cartera en la base `pymesoft`.
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 using PymeSoft.UI;
+using PymeSoft.UI.Controls;
 
 namespace PymeSoft
 {
@@ -18,6 +19,8 @@ namespace PymeSoft
         private string _rolNombre = "Operador";
         private readonly HashSet<string> _permisos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private bool _navegando;
+        private UiButton btnReporteProveedores;
+        private UiButton btnReporteVentas;
 
         public frmMenu(string login)
         {
@@ -28,6 +31,7 @@ namespace PymeSoft
             Image logo = Ui.Logo();
             pbLogo.Image = logo == null ? null : new Bitmap(logo);
             Ui.AplicarIcono(this);
+            AgregarReportesExtendidos();
             FormClosed += delegate { if (!_navegando) Application.Exit(); };
         }
 
@@ -120,6 +124,8 @@ namespace PymeSoft
             cardUsuarios.Visible = puedeUsuarios;
             btnReportes.Visible = puedeReportes;
             btnReporteClientes.Visible = puedeReportes;
+            btnReporteProveedores.Visible = puedeReportes;
+            btnReporteVentas.Visible = puedeReportes;
             btnConfig.Visible = puedeConfiguracion;
             btnRespaldo.Visible = puedeRespaldos;
         }
@@ -278,6 +284,48 @@ namespace PymeSoft
         {
             frmRGA reporte = new frmRGA(ingreso);
             AbrirModulo(reporte);
+        }
+
+        private void AgregarReportesExtendidos()
+        {
+            btnReporteProveedores = CrearBotonReporte("Reporte proveedores", Icons.Proveedores,
+                this.btnReporteProveedores_Click);
+            btnReporteVentas = CrearBotonReporte("Reporte ventas", Icons.Dinero,
+                this.btnReporteVentas_Click);
+
+            int indice = navPanel.Controls.IndexOf(btnReporteClientes);
+            navPanel.Controls.Add(btnReporteProveedores);
+            navPanel.Controls.Add(btnReporteVentas);
+            if (indice >= 0)
+            {
+                navPanel.Controls.SetChildIndex(btnReporteProveedores, indice + 1);
+                navPanel.Controls.SetChildIndex(btnReporteVentas, indice + 2);
+            }
+        }
+
+        private UiButton CrearBotonReporte(string texto, string icono, EventHandler click)
+        {
+            UiButton boton = new UiButton();
+            boton.Kind = UiButtonKind.Nav;
+            boton.Text = texto;
+            boton.IconGlyph = icono;
+            boton.AlinearIzquierda = true;
+            boton.Padding = new Padding(44, 0, 0, 0);
+            boton.Size = new Size(216, 40);
+            boton.Margin = new Padding(0, 0, 0, 2);
+            boton.TabIndex = 1;
+            boton.Click += click;
+            return boton;
+        }
+
+        private void btnReporteProveedores_Click(object sender, EventArgs e)
+        {
+            AbrirModulo(new frmRGP(ingreso));
+        }
+
+        private void btnReporteVentas_Click(object sender, EventArgs e)
+        {
+            AbrirModulo(new frmRGV(ingreso));
         }
 
         private void AbrirReporteClientes()

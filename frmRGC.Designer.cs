@@ -46,11 +46,12 @@ namespace PymeSoft
             this.filtrosLayout = new TableLayoutPanel();
             this.filtrosLayout.Dock = DockStyle.Fill;
             this.filtrosLayout.BackColor = Color.Transparent;
-            this.filtrosLayout.ColumnCount = 3;
+            this.filtrosLayout.ColumnCount = 4;
             this.filtrosLayout.RowCount = 2;
             this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F));
-            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
+            this.filtrosLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92F));
             this.filtrosLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.filtrosLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
 
@@ -82,16 +83,26 @@ namespace PymeSoft
             this.btnExportar = new UiButton();
             this.btnExportar.Dock = DockStyle.Fill;
             this.btnExportar.Kind = UiButtonKind.Primary;
-            this.btnExportar.Text = "Exportar CSV";
+            this.btnExportar.Text = "CSV";
             this.btnExportar.IconGlyph = Icons.Guardar;
-            this.btnExportar.Margin = new Padding(0);
+            this.btnExportar.Margin = new Padding(0, 0, 6, 0);
             this.btnExportar.TabIndex = 2;
             this.btnExportar.Click += new EventHandler(this.btnExportar_Click);
+
+            this.btnPdf = new UiButton();
+            this.btnPdf.Dock = DockStyle.Fill;
+            this.btnPdf.Kind = UiButtonKind.Accent;
+            this.btnPdf.Text = "PDF";
+            this.btnPdf.IconGlyph = Icons.Imprimir;
+            this.btnPdf.Margin = new Padding(0);
+            this.btnPdf.TabIndex = 3;
+            this.btnPdf.Click += new EventHandler(this.btnPdf_Click);
 
             this.filtrosLayout.Controls.Add(this.lblBuscar, 0, 0);
             this.filtrosLayout.Controls.Add(this.txtBuscar, 0, 1);
             this.filtrosLayout.Controls.Add(this.btnActualizar, 1, 1);
             this.filtrosLayout.Controls.Add(this.btnExportar, 2, 1);
+            this.filtrosLayout.Controls.Add(this.btnPdf, 3, 1);
             this.cardFiltros.Controls.Add(this.filtrosLayout);
 
             this.cardReporte = new UiCard();
@@ -166,6 +177,7 @@ namespace PymeSoft
         private UiTextBox txtBuscar;
         private UiButton btnActualizar;
         private UiButton btnExportar;
+        private UiButton btnPdf;
         private DataGridView dgReporte;
     }
 }

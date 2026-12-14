@@ -98,7 +98,18 @@
     <Compile Include="frmRGA.Designer.cs">
       <DependentUpon>frmRGA.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmRGC.cs">
+    <Compile Include="frmRGP.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmRGP.Designer.cs">
+      <DependentUpon>frmRGP.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmRGV.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmRGV.Designer.cs">
+      <DependentUpon>frmRGV.cs</DependentUpon>
+    </Compile>    <Compile Include="frmRGC.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmRGC.Designer.cs">
@@ -119,6 +130,7 @@
     <Compile Include="miclase.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="AppConfig.cs" />
+    <Compile Include="ReportePdf.cs" />
     <Compile Include="ColorRgbDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -150,7 +162,12 @@
     <EmbeddedResource Include="frmRGA.resx">
       <DependentUpon>frmRGA.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="frmRGC.resx">
+    <EmbeddedResource Include="frmRGP.resx">
+      <DependentUpon>frmRGP.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmRGV.resx">
+      <DependentUpon>frmRGV.cs</DependentUpon>
+    </EmbeddedResource>    <EmbeddedResource Include="frmRGC.resx">
       <DependentUpon>frmRGC.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmUsuarios.resx">
