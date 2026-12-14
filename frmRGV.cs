@@ -168,6 +168,7 @@ namespace PymeSoft
                     ReportePdf.Generar(dialogo.FileName, "Reporte de ventas",
                         "Ventas registradas", filtrada, columnas, pesos, formatos,
                         filtrada.Rows.Count + " ventas");
+                    Navegador.AbrirPdf(dialogo.FileName);
                     MessageBox.Show(this, "Reporte PDF generado correctamente.", "Reporte de ventas",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

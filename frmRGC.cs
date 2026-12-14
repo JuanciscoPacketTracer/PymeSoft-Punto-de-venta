@@ -162,6 +162,7 @@ namespace PymeSoft
                     ReportePdf.Generar(dialogo.FileName, "Reporte de clientes",
                         "Cartera de clientes activos", filtrada, columnas, pesos, formatos,
                         filtrada.Rows.Count + " clientes");
+                    Navegador.AbrirPdf(dialogo.FileName);
                     MessageBox.Show(this, "Reporte PDF generado correctamente.", "Reporte de clientes",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

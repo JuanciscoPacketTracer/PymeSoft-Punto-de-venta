@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -99,6 +99,119 @@ namespace PymeSoft
             }
             return false;
         }
+        /// <summary>
+        /// Genera un ticket PDF angosto con el logo a un tamaño legible.
+        /// </summary>
+        public void GuardarPdf(string ruta)
+        {
+            const int ancho = 480;
+            Bitmap lienzo = new Bitmap(ancho, 3000);
+            float y = 18f;
+            using (Graphics g = Graphics.FromImage(lienzo))
+            {
+                g.Clear(Color.White);
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+                if (headerImage != null)
+                {
+                    float maxAncho = 92f;
+                    float maxAlto = 88f;
+                    float escala = Math.Min(maxAncho / headerImage.Width, maxAlto / headerImage.Height);
+                    int anchoLogo = Math.Max(1, (int)(headerImage.Width * escala));
+                    int altoLogo = Math.Max(1, (int)(headerImage.Height * escala));
+                    g.DrawImage(headerImage, (ancho - anchoLogo) / 2, (int)y, anchoLogo, altoLogo);
+                    y += altoLogo + 12f;
+                }
+
+                using (Font fuente = new Font("Segoe UI", 11f, FontStyle.Regular, GraphicsUnit.Pixel))
+                using (Font fuenteBold = new Font("Segoe UI", 12f, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (Font fuenteItem = new Font("Consolas", 10f, FontStyle.Regular, GraphicsUnit.Pixel))
+                using (SolidBrush negro = new SolidBrush(Color.Black))
+                using (SolidBrush gris = new SolidBrush(Color.FromArgb(90, 90, 90)))
+                using (Pen linea = new Pen(Color.FromArgb(150, 150, 150)))
+                {
+                    foreach (string header in headerLines)
+                    {
+                        if (header.Trim().Length == 0) continue;
+                        bool titulo = header == Convert.ToString(headerLines[0]);
+                        y += DibujarTexto(g, header, titulo ? fuenteBold : fuente, negro,
+                            18f, y, ancho - 36f);
+                    }
+
+                    y += 6f;
+                    if (items.Count > 0)
+                    {
+                        g.DrawString("CANT  DESCRIPCIÓN", fuenteBold, negro, 18f, y);
+                        g.DrawString("IMPORTE", fuenteBold, negro, ancho - 112f, y);
+                        y += 17f;
+                        g.DrawLine(linea, 18f, y, ancho - 18f, y);
+                        y += 7f;
+
+                        OrderItem ordIt = new OrderItem('?');
+                        foreach (string item in items)
+                        {
+                            string cantidad = ordIt.GetItemCantidad(item);
+                            string nombre = ordIt.GetItemName(item);
+                            string precio = ordIt.GetItemPrice(item);
+                            float alturaNombre = g.MeasureString(nombre, fuenteItem,
+                                new SizeF(ancho - 170f, 1000f)).Height;
+                            g.DrawString(cantidad, fuenteItem, negro, 18f, y);
+                            g.DrawString(nombre, fuenteItem, negro,
+                                new RectangleF(66f, y, ancho - 180f, Math.Max(16f, alturaNombre + 2f)));
+                            g.DrawString(precio, fuenteItem, negro, ancho - 112f, y);
+                            y += Math.Max(17f, alturaNombre + 3f);
+                        }
+                        y += 6f;
+                        g.DrawLine(linea, 18f, y, ancho - 18f, y);
+                        y += 8f;
+                    }
+
+                    OrderTotal ordTot = new OrderTotal('?');
+                    foreach (string total in totales)
+                    {
+                        string nombre = ordTot.GetTotalName(total);
+                        string valor = ordTot.GetTotalCantidad(total);
+                        g.DrawString(nombre, fuente, gris, 210f, y);
+                        g.DrawString(valor, fuenteBold, negro, ancho - 112f, y);
+                        y += 17f;
+                    }
+
+                    y += 8f;
+                    g.DrawLine(linea, 18f, y, ancho - 18f, y);
+                    y += 8f;
+
+                    foreach (string footer in footerLines)
+                    {
+                        if (footer.Trim().Length == 0) continue;
+                        y += DibujarTexto(g, footer, fuente, gris, 18f, y, ancho - 36f);
+                    }
+                }
+            }
+
+            int alto = Math.Max(360, Math.Min(3000, (int)Math.Ceiling(y) + 18));
+            Bitmap recorte = new Bitmap(ancho, alto);
+            using (Graphics g = Graphics.FromImage(recorte))
+                g.DrawImage(lienzo, 0, 0, new Rectangle(0, 0, ancho, alto), GraphicsUnit.Pixel);
+            lienzo.Dispose();
+
+            try
+            {
+                PdfImagen.Guardar(ruta, recorte, 226.77f, alto * 72f / 150f);
+            }
+            finally
+            {
+                recorte.Dispose();
+            }
+        }
+
+        private static float DibujarTexto(Graphics g, string texto, Font fuente, Brush brush,
+            float x, float y, float ancho)
+        {
+            SizeF tamano = g.MeasureString(texto, fuente, new SizeF(ancho, 1000f));
+            g.DrawString(texto, fuente, brush, new RectangleF(x, y, ancho, tamano.Height + 2f));
+            return tamano.Height + 2f;
+        }
+
         public void PrintTicket(string impresora)
         {
             printFont = new Font(fontName, fontSize, FontStyle.Regular);
@@ -133,9 +246,13 @@ namespace PymeSoft
             {
                 try
                 {
-                    gfx.DrawImage(headerImage, new Point((int)leftMargin, (int)YPosition()));
-                    double height = ((double)headerImage.Height / 58) * 15;
-                    imageHeight = (int)Math.Round(height) + 3;
+                    float maxAncho = 35f;
+                    float maxAlto = 20f;
+                    float escala = Math.Min(maxAncho / headerImage.Width, maxAlto / headerImage.Height);
+                    float ancho = Math.Max(1f, headerImage.Width * escala);
+                    float alto = Math.Max(1f, headerImage.Height * escala);
+                    gfx.DrawImage(headerImage, leftMargin, YPosition(), ancho, alto);
+                    imageHeight = (int)Math.Ceiling(alto) + 3;
                 }
                 catch (Exception)
                 {

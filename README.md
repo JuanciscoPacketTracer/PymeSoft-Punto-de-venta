@@ -47,7 +47,7 @@ El proyecto nació como un ejercicio académico y se retoma en 2026 con un alcan
 | Catálogo de artículos | Funcional | Precios, existencias, stock mínimo/máximo y proveedor |
 | Catálogo de usuarios | Funcional | Roles ADMINISTRADOR, SUPERVISOR y OPERADOR |
 | Punto de venta | Funcional | Carrito, IVA opcional, pago en efectivo o crédito |
-| Ticket e impresión | Funcional | Ticket angosto con logo; impresora configurada en código |
+| Ticket | Funcional | Ticket PDF angosto con logo; se guarda en Documentos y se abre en el navegador |
 | Respaldo de base de datos | Funcional | Genera un `.sql` en `Respaldos/` con `mysqldump` |
 | Reportes | Funcional | Artículos, clientes, proveedores y ventas; búsqueda, filtro, CSV y PDF con identidad del producto |
 | Configuración | Funcional | Consulta la conexión y permite probarla; la edición queda pendiente |
@@ -67,7 +67,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Inventario básico.** Cada artículo guarda costo, precio de venta, existencia actual, stock mínimo y máximo.
 - **Ventas de mostrador.** Captura por código o selección desde un desplegable de artículos, cantidades, cálculo de subtotal, IVA del 16 % opcional y cambio.
 - **Venta a crédito.** Si el pago es menor al total, el saldo se guarda en `cuentas_por_cobrar`; los abonos posteriores se registran en `pagos_cuenta`.
-- **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
+- **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda. Se guarda como PDF en `Documentos\PymeSoft\Tickets` y se abre automáticamente en el navegador.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
 - **Reportes.** Artículos (con filtro por proveedor), clientes, proveedores y ventas, con búsqueda, exportación CSV y PDF personalizado con nombre, logo y colores del producto.
 - **Productos a restablecer.** Pestaña dentro del reporte de artículos para localizar productos bajo mínimo o todo el catálogo, seleccionar uno y agregar existencias con su movimiento de inventario.
@@ -178,7 +178,9 @@ PymeSoft/
 ├── ClsServidor.cs               # Datos de conexión usados por el respaldo
 ├── AppConfig.cs                 # Identidad del producto (nombre, colores e icono)
 ├── ColorRgbDialog.cs            # Selector RGB
-├── ClsTicket.cs                 # Construcción e impresión del ticket
+├── ClsTicket.cs                 # Construcción e impresión/PDF del ticket
+├── PdfImagen.cs                 # Escritor PDF de una página para tickets
+├── Navegador.cs                 # Apertura automática de PDFs en el navegador
 ├── miclase.cs                   # Acceso a datos y utilidades (conexión, SQL, folios)
 ├── Seguridad.cs                 # Hash SHA-256 de contraseñas
 ├── Program.cs                   # Punto de entrada (abre FrmAcceso)
@@ -350,7 +352,7 @@ Detalles relevantes:
 4. Se indica la cantidad y se presiona **Agregar**. El renglón aparece en el carrito; el inventario todavía no se descuenta.
 5. Se puede quitar un renglón, marcar **Incluir IVA (16 %)** y revisar subtotal, IVA y total.
 6. Se captura el pago. **Cobrar** se habilita cuando el pago cubre el total; si el cliente no es público general y el pago es menor, se habilita **Cargar a crédito**.
-7. Al confirmar, se insertan `ventas` y `venta_detalles`, se descuenta `presentaciones.stock`, se registra el movimiento de inventario y se crea la cuenta por cobrar si aplica; todo ocurre en una transacción y luego se imprime el ticket.
+7. Al confirmar, se insertan `ventas` y `venta_detalles`, se descuenta `presentaciones.stock`, se registra el movimiento de inventario y se crea la cuenta por cobrar si aplica; todo ocurre en una transacción. Después se genera el ticket PDF, se guarda y se abre en el navegador.
 8. Si el formulario se cierra con artículos en el carrito, se pide confirmación; como el inventario se descuenta al cobrar, no hay ajustes que revertir.
 
 ## Roadmap 2026: KPIs

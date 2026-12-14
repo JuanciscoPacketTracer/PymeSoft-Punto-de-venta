@@ -162,6 +162,7 @@ namespace PymeSoft
                     ReportePdf.Generar(dialogo.FileName, "Reporte de proveedores",
                         "Proveedores activos", filtrada, columnas, pesos, formatos,
                         filtrada.Rows.Count + " proveedores");
+                    Navegador.AbrirPdf(dialogo.FileName);
                     MessageBox.Show(this, "Reporte PDF generado correctamente.", "Reporte de proveedores",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

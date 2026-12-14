@@ -131,6 +131,8 @@
     <Compile Include="Program.cs" />
     <Compile Include="AppConfig.cs" />
     <Compile Include="ReportePdf.cs" />
+    <Compile Include="PdfImagen.cs" />
+    <Compile Include="Navegador.cs" />
     <Compile Include="ColorRgbDialog.cs">
       <SubType>Form</SubType>
     </Compile>

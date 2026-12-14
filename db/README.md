@@ -107,6 +107,20 @@ La tabla `configuracion` guarda:
 
 La pantalla **Configuración → Identidad del producto** permite editar el nombre, elegir un icono y seleccionar los tres colores con un selector RGB. El logo se copia a `%APPDATA%\Pymesoft\branding\logo.*` y se genera automáticamente un `logo.ico` multirresolución para las ventanas y la barra de tareas.
 
+## Errores de importación
+
+Si al importar aparece:
+
+```text
+#1050 - Table 'bitacora' already exists
+```
+
+significa que la tabla ya existe en la base de destino. No es un error de la aplicación ni se perdió información.
+
+- Para actualizar una base existente, no importes un volcado de estructura completo; usa `upgrade_configuracion.sql` para la configuración.
+- Para recrear la base desde cero, respalda primero y ejecuta `db/pymesoft.sql` (incluye `DROP TABLE IF EXISTS`).
+- Si estás importando un respaldo completo sobre una base que ya tiene tablas, importa en una base nueva, por ejemplo `pymesoft_nueva`, y cambia la conexión.
+
 ## Nota sobre MySQL 8
 
 El proyecto usa `MySql.Data` 6.5.4, que no soporta el plugin de autenticación `caching_sha2_password`. Si tu usuario de MySQL 8 no puede conectarse, créalo con `mysql_native_password` o actualiza el conector.

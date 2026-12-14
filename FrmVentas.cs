@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 using PymeSoft.UI;
@@ -864,17 +865,28 @@ namespace PymeSoft
                     ticket.AddFooterLine("Conviértete en cliente para pagar a crédito.");
                 ticket.AddFooterLine("Visítanos nuevamente.");
 
-                string impresora = "Microsoft Print to PDF";
-                if (ticket.PrinterExists(impresora))
-                    ticket.PrintTicket(impresora);
-                else
-                    MessageBox.Show(this, "No se encontró la impresora " + impresora + ".",
-                        "Impresión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                string documentos = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                if (string.IsNullOrWhiteSpace(documentos))
+                    documentos = Application.StartupPath;
+                string carpeta = Path.Combine(documentos, "PymeSoft", "Tickets");
+                Directory.CreateDirectory(carpeta);
+
+                string nombreArchivo = "Ticket_" + _folio.Replace("-", string.Empty) +
+                    "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".pdf";
+                string archivo = Path.Combine(carpeta, nombreArchivo);
+                ticket.GuardarPdf(archivo);
+
+                if (!Navegador.AbrirPdf(archivo))
+                {
+                    MessageBox.Show(this, "El ticket se guardó en:\n" + archivo +
+                        "\n\nNo se pudo abrir el navegador automáticamente.",
+                        "Ticket PDF", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "La venta se guardó, pero no se pudo imprimir el ticket.\n" + ex.Message,
-                    "Impresión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "La venta se guardó, pero no se pudo generar el ticket PDF.\n" + ex.Message,
+                    "Ticket PDF", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
@@ -219,6 +219,7 @@ namespace PymeSoft
                     ReportePdf.Generar(dialogo.FileName, "Reporte de artículos",
                         "Catálogo de productos y existencias", filtrada, columnas, pesos, formatos,
                         filtrada.Rows.Count + " artículos");
+                    Navegador.AbrirPdf(dialogo.FileName);
                     MessageBox.Show(this, "Reporte PDF generado correctamente.", "Reporte de artículos",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
