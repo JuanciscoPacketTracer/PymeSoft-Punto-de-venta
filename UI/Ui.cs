@@ -185,7 +185,13 @@ namespace PymeSoft.UI
         /// </summary>
         public static Icon Icono()
         {
-            string ruta = PymeSoft.AppConfig.LogoPath;
+            string ruta = PymeSoft.AppConfig.IconoPath;
+            if (string.IsNullOrWhiteSpace(ruta) || !File.Exists(ruta))
+            {
+                string error;
+                ruta = PymeSoft.AppConfig.CrearIconoDesdeLogo(out error);
+            }
+
             if (string.IsNullOrWhiteSpace(ruta) || !File.Exists(ruta))
                 return null;
 
@@ -195,23 +201,7 @@ namespace PymeSoft.UI
             Icon cargado = null;
             try
             {
-                if (string.Equals(Path.GetExtension(ruta), ".ico", StringComparison.OrdinalIgnoreCase))
-                {
-                    cargado = new Icon(ruta);
-                }
-                else
-                {
-                    using (Image imagen = CargarImagen(ruta))
-                    {
-                        if (imagen == null)
-                            return null;
-                        using (Bitmap bitmap = new Bitmap(imagen, new Size(32, 32)))
-                        {
-                            IntPtr handle = bitmap.GetHicon();
-                            cargado = Icon.FromHandle(handle);
-                        }
-                    }
-                }
+                cargado = new Icon(ruta, new Size(256, 256));
             }
             catch
             {
@@ -244,6 +234,19 @@ namespace PymeSoft.UI
             if (string.IsNullOrWhiteSpace(ruta) || !File.Exists(ruta))
                 return null;
 
+            if (string.Equals(Path.GetExtension(ruta), ".ico", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    using (Icon icon = new Icon(ruta, new Size(256, 256)))
+                        return icon.ToBitmap();
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+
             try
             {
                 using (FileStream stream = File.OpenRead(ruta))
@@ -254,7 +257,7 @@ namespace PymeSoft.UI
             {
                 try
                 {
-                    using (Icon icon = new Icon(ruta))
+                    using (Icon icon = new Icon(ruta, new Size(256, 256)))
                         return icon.ToBitmap();
                 }
                 catch

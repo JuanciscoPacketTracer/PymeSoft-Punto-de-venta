@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
@@ -29,6 +32,23 @@ namespace PymeSoft
         public static Color ColorSecundario { get; private set; }
         public static Color ColorAcento { get; private set; }
         public static string LogoPath { get; private set; }
+
+        /// <summary>
+        /// Ruta del .ico generado a partir del logo. Se deriva de LogoPath,
+        /// en la misma carpeta de marca.
+        /// </summary>
+        public static string IconoPath
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(LogoPath))
+                    return string.Empty;
+                string carpeta = Path.GetDirectoryName(LogoPath);
+                if (string.IsNullOrWhiteSpace(carpeta))
+                    return string.Empty;
+                return Path.Combine(carpeta, "logo.ico");
+            }
+        }
 
         static AppConfig()
         {
@@ -150,12 +170,145 @@ namespace PymeSoft
                 if (File.Exists(destino))
                     File.Delete(destino);
                 File.Move(temporal, destino);
+
+                if (!string.Equals(extension, ".ico", StringComparison.OrdinalIgnoreCase))
+                {
+                    string errorIcono;
+                    CrearIcono(destino, out errorIcono);
+                }
                 return destino;
             }
             catch (Exception ex)
             {
                 error = "No se pudo copiar el icono: " + ex.Message;
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// Convierte cualquier imagen compatible a un .ico multirresolución
+        /// (16, 24, 32, 48, 64, 128 y 256 px). Devuelve la ruta del .ico.
+        /// </summary>
+        public static string CrearIcono(string origen, out string error)
+        {
+            error = null;
+            if (string.IsNullOrWhiteSpace(origen) || !File.Exists(origen))
+            {
+                error = "No hay una imagen de logo para convertir.";
+                return null;
+            }
+
+            string carpeta = Path.GetDirectoryName(origen);
+            if (string.IsNullOrWhiteSpace(carpeta))
+            {
+                error = "No se pudo determinar la carpeta del logo.";
+                return null;
+            }
+
+            string destino = Path.Combine(carpeta, "logo.ico");
+            try
+            {
+                if (string.Equals(Path.GetExtension(origen), ".ico", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!string.Equals(Path.GetFullPath(origen), Path.GetFullPath(destino),
+                        StringComparison.OrdinalIgnoreCase))
+                        File.Copy(origen, destino, true);
+                    return destino;
+                }
+
+                Image imagen = Ui.CargarImagen(origen);
+                if (imagen == null)
+                {
+                    error = "El archivo no es una imagen válida.";
+                    return null;
+                }
+
+                int[] tamanos = new int[] { 16, 24, 32, 48, 64, 128, 256 };
+                List<byte[]> imagenes = new List<byte[]>();
+
+                using (imagen)
+                {
+                    foreach (int tamano in tamanos)
+                    {
+                        using (Bitmap lienzo = new Bitmap(tamano, tamano, PixelFormat.Format32bppArgb))
+                        {
+                            using (Graphics g = Graphics.FromImage(lienzo))
+                            {
+                                g.Clear(Color.Transparent);
+                                g.CompositingQuality = CompositingQuality.HighQuality;
+                                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                                g.SmoothingMode = SmoothingMode.HighQuality;
+                                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                                float escala = Math.Min(
+                                    tamano / (float)imagen.Width,
+                                    tamano / (float)imagen.Height);
+                                int ancho = Math.Max(1, (int)Math.Round(imagen.Width * escala));
+                                int alto = Math.Max(1, (int)Math.Round(imagen.Height * escala));
+                                int x = (tamano - ancho) / 2;
+                                int y = (tamano - alto) / 2;
+                                g.DrawImage(imagen, x, y, ancho, alto);
+                            }
+
+                            using (MemoryStream ms = new MemoryStream())
+                            {
+                                lienzo.Save(ms, ImageFormat.Png);
+                                imagenes.Add(ms.ToArray());
+                            }
+                        }
+                    }
+                }
+
+                string temporal = destino + ".tmp";
+                EscribirIco(temporal, tamanos, imagenes);
+                if (File.Exists(destino))
+                    File.Delete(destino);
+                File.Move(temporal, destino);
+                return destino;
+            }
+            catch (Exception ex)
+            {
+                error = "No se pudo convertir la imagen a .ico: " + ex.Message;
+                return null;
+            }
+        }
+
+        public static string CrearIconoDesdeLogo(out string error)
+        {
+            if (string.IsNullOrWhiteSpace(LogoPath))
+            {
+                error = "No hay logo personalizado.";
+                return string.Empty;
+            }
+            return CrearIcono(LogoPath, out error);
+        }
+
+        private static void EscribirIco(string ruta, int[] tamanos, List<byte[]> imagenes)
+        {
+            using (FileStream stream = new FileStream(ruta, FileMode.Create, FileAccess.Write))
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write((short)0);
+                writer.Write((short)1);
+                writer.Write((short)tamanos.Length);
+
+                int offset = 6 + (16 * tamanos.Length);
+                for (int i = 0; i < tamanos.Length; i++)
+                {
+                    int tamano = tamanos[i];
+                    writer.Write((byte)(tamano >= 256 ? 0 : tamano));
+                    writer.Write((byte)(tamano >= 256 ? 0 : tamano));
+                    writer.Write((byte)0);
+                    writer.Write((byte)0);
+                    writer.Write((short)1);
+                    writer.Write((short)32);
+                    writer.Write(imagenes[i].Length);
+                    writer.Write(offset);
+                    offset += imagenes[i].Length;
+                }
+
+                for (int i = 0; i < imagenes.Count; i++)
+                    writer.Write(imagenes[i]);
             }
         }
 

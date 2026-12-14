@@ -103,9 +103,9 @@ La tabla `configuracion` guarda:
 | `color_primario` | `#7CBEE8` | Botones y acentos principales |
 | `color_secundario` | `#FFD366` | Botones y superficies secundarias |
 | `color_acento` | `#A8D8F5` | Fondos y superficies de apoyo |
-| `logo_path` | `NULL` | Ruta del icono copiado a AppData |
+| `logo_path` | `NULL` | Ruta del logo original; el `.ico` se genera en la misma carpeta |
 
-La pantalla **Configuración → Identidad del producto** permite editar el nombre, elegir un icono y seleccionar los tres colores con un selector RGB. El icono se copia a `%APPDATA%\Pymesoft\branding\logo.*` para que no dependa del archivo original.
+La pantalla **Configuración → Identidad del producto** permite editar el nombre, elegir un icono y seleccionar los tres colores con un selector RGB. El logo se copia a `%APPDATA%\Pymesoft\branding\logo.*` y se genera automáticamente un `logo.ico` multirresolución para las ventanas y la barra de tareas.
 
 ## Nota sobre MySQL 8
 

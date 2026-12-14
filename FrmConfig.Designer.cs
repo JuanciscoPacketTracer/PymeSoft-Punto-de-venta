@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using PymeSoft.UI;
@@ -478,7 +478,7 @@ namespace PymeSoft
             this.lblConfigNota.Font = Theme.Pequena;
             this.lblConfigNota.ForeColor = Theme.TextoTenue;
             this.lblConfigNota.BackColor = Color.Transparent;
-            this.lblConfigNota.Text = "Nombre y colores se guardan en la base; el icono se copia a AppData.";
+            this.lblConfigNota.Text = "El icono se convierte a .ico y se guarda en AppData.";
             this.lblConfigNota.TextAlign = ContentAlignment.TopLeft;
 
             this.productoLayout.Controls.Add(this.lblProductoTitulo, 0, 0);

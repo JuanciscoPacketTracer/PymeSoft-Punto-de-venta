@@ -70,7 +70,7 @@ El proyecto se inició en **2024** en las materias **Ingeniería de Software I**
 - **Ticket de venta.** Se genera con `ClsTicket` (GDI+) e incluye logo, folio, cliente, artículos, totales y datos de la tienda.
 - **Respaldo.** Copia la base a un archivo con fecha y hora usando `mysqldump`.
 - **Reportes.** Reporte general de artículos (con filtro por proveedor) y de clientes, con búsqueda y exportación a CSV.
-- **Configuración de identidad.** Permite cambiar el nombre del producto (por defecto `Pymesoft`), el icono y los tres colores principales; el selector de color usa canales RGB. Los cambios se guardan en `configuracion` y se aplican al menú, acceso, pantallas y ticket.
+- **Configuración de identidad.** Permite cambiar el nombre del producto (por defecto `Pymesoft`), el icono y los tres colores principales; el selector de color usa canales RGB. El logo se convierte automáticamente a un `.ico` multirresolución para ventanas y barra de tareas. Los cambios se guardan en `configuracion` y se aplican al menú, acceso, pantallas y ticket.
 - **Configuración.** Muestra los datos de conexión y permite comprobar la conexión a MySQL.
 - **Interfaz unificada.** Tema azul/amarillo pastel, controles redondeados, iconos, tarjetas y orden de tabulación explícito.
 
