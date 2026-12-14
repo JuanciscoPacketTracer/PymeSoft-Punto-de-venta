@@ -54,9 +54,19 @@ namespace PymeSoft
             this.clientLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.clientLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
 
-            this.lblCliente = Ui.Etiqueta("CLIENTE");
+                        this.lblCliente = new Label();
+            this.lblCliente.AutoSize = true;
+            this.lblCliente.Text = "CLIENTE";
+            this.lblCliente.Font = Theme.Etiqueta;
+            this.lblCliente.ForeColor = Theme.TextoSecundario;
+            this.lblCliente.BackColor = Color.Transparent;
             this.lblCliente.Margin = new Padding(0, 0, 0, 4);
-            this.lblTelefono = Ui.Etiqueta("TELÉFONO");
+                        this.lblTelefono = new Label();
+            this.lblTelefono.AutoSize = true;
+            this.lblTelefono.Text = "TELÉFONO";
+            this.lblTelefono.Font = Theme.Etiqueta;
+            this.lblTelefono.ForeColor = Theme.TextoSecundario;
+            this.lblTelefono.BackColor = Color.Transparent;
             this.lblTelefono.Margin = new Padding(10, 0, 0, 4);
             this.lblAyudaCliente = new Label();
             this.lblAyudaCliente.Dock = DockStyle.Fill;
@@ -125,13 +135,33 @@ namespace PymeSoft
             this.captureGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             this.captureGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            this.lblCodigo = Ui.Etiqueta("CÓDIGO");
+                        this.lblCodigo = new Label();
+            this.lblCodigo.AutoSize = true;
+            this.lblCodigo.Text = "CÓDIGO";
+            this.lblCodigo.Font = Theme.Etiqueta;
+            this.lblCodigo.ForeColor = Theme.TextoSecundario;
+            this.lblCodigo.BackColor = Color.Transparent;
             this.lblCodigo.Margin = new Padding(0, 0, 0, 4);
-            this.lblDescripcion = Ui.Etiqueta("DESCRIPCIÓN");
+                        this.lblDescripcion = new Label();
+            this.lblDescripcion.AutoSize = true;
+            this.lblDescripcion.Text = "DESCRIPCIÓN";
+            this.lblDescripcion.Font = Theme.Etiqueta;
+            this.lblDescripcion.ForeColor = Theme.TextoSecundario;
+            this.lblDescripcion.BackColor = Color.Transparent;
             this.lblDescripcion.Margin = new Padding(10, 0, 0, 4);
-            this.lblCantidad = Ui.Etiqueta("CANTIDAD");
+                        this.lblCantidad = new Label();
+            this.lblCantidad.AutoSize = true;
+            this.lblCantidad.Text = "CANTIDAD";
+            this.lblCantidad.Font = Theme.Etiqueta;
+            this.lblCantidad.ForeColor = Theme.TextoSecundario;
+            this.lblCantidad.BackColor = Color.Transparent;
             this.lblCantidad.Margin = new Padding(10, 0, 0, 4);
-            this.lblPrecio = Ui.Etiqueta("PRECIO");
+                        this.lblPrecio = new Label();
+            this.lblPrecio.AutoSize = true;
+            this.lblPrecio.Text = "PRECIO";
+            this.lblPrecio.Font = Theme.Etiqueta;
+            this.lblPrecio.ForeColor = Theme.TextoSecundario;
+            this.lblPrecio.BackColor = Color.Transparent;
             this.lblPrecio.Margin = new Padding(10, 0, 0, 4);
 
             this.txtCodigo = new UiTextBox();
@@ -296,18 +326,43 @@ namespace PymeSoft
             this.summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             this.summaryLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
 
-            this.lblResumenTitulo = Ui.Seccion("Resumen de venta");
+                        this.lblResumenTitulo = new Label();
+            this.lblResumenTitulo.AutoSize = true;
+            this.lblResumenTitulo.Text = "Resumen de venta";
+            this.lblResumenTitulo.Font = Theme.Seccion;
+            this.lblResumenTitulo.ForeColor = Theme.Texto;
+            this.lblResumenTitulo.BackColor = Color.Transparent;
             this.lblResumenTitulo.Margin = new Padding(0);
 
-            this.lblSubtotal = Ui.Texto("Subtotal", Theme.Cuerpo, Theme.TextoSecundario);
-            this.lblSubtotalValor = Ui.Texto("$0.00", Theme.CuerpoBold, Theme.Texto);
+                        this.lblSubtotal = new Label();
+            this.lblSubtotal.AutoSize = true;
+            this.lblSubtotal.Text = "Subtotal";
+            this.lblSubtotal.Font = Theme.Cuerpo;
+            this.lblSubtotal.ForeColor = Theme.TextoSecundario;
+            this.lblSubtotal.BackColor = Color.Transparent;
+                        this.lblSubtotalValor = new Label();
+            this.lblSubtotalValor.AutoSize = true;
+            this.lblSubtotalValor.Text = "$0.00";
+            this.lblSubtotalValor.Font = Theme.CuerpoBold;
+            this.lblSubtotalValor.ForeColor = Theme.Texto;
+            this.lblSubtotalValor.BackColor = Color.Transparent;
             this.lblSubtotalValor.TextAlign = ContentAlignment.MiddleRight;
             this.lblSubtotalValor.Dock = DockStyle.Fill;
             this.lblSubtotalValor.AutoSize = false;
             this.lblSubtotalValor.Height = 24;
 
-            this.lblIvaTitulo = Ui.Texto("IVA", Theme.Cuerpo, Theme.TextoSecundario);
-            this.lblIvaValor = Ui.Texto("$0.00", Theme.CuerpoBold, Theme.Texto);
+                        this.lblIvaTitulo = new Label();
+            this.lblIvaTitulo.AutoSize = true;
+            this.lblIvaTitulo.Text = "IVA";
+            this.lblIvaTitulo.Font = Theme.Cuerpo;
+            this.lblIvaTitulo.ForeColor = Theme.TextoSecundario;
+            this.lblIvaTitulo.BackColor = Color.Transparent;
+                        this.lblIvaValor = new Label();
+            this.lblIvaValor.AutoSize = true;
+            this.lblIvaValor.Text = "$0.00";
+            this.lblIvaValor.Font = Theme.CuerpoBold;
+            this.lblIvaValor.ForeColor = Theme.Texto;
+            this.lblIvaValor.BackColor = Color.Transparent;
             this.lblIvaValor.TextAlign = ContentAlignment.MiddleRight;
             this.lblIvaValor.Dock = DockStyle.Fill;
             this.lblIvaValor.AutoSize = false;
@@ -321,14 +376,29 @@ namespace PymeSoft
             this.checkIVA.Enabled = false;
             this.checkIVA.CheckedChanged += new EventHandler(this.checkIVA_CheckedChanged);
 
-            this.lblTotalTitulo = Ui.Texto("TOTAL", Theme.Etiqueta, Theme.TextoSecundario);
-            this.lblTotalValor = Ui.Texto("$0.00", Theme.Total, Theme.AzulProfundo);
+                        this.lblTotalTitulo = new Label();
+            this.lblTotalTitulo.AutoSize = true;
+            this.lblTotalTitulo.Text = "TOTAL";
+            this.lblTotalTitulo.Font = Theme.Etiqueta;
+            this.lblTotalTitulo.ForeColor = Theme.TextoSecundario;
+            this.lblTotalTitulo.BackColor = Color.Transparent;
+                        this.lblTotalValor = new Label();
+            this.lblTotalValor.AutoSize = true;
+            this.lblTotalValor.Text = "$0.00";
+            this.lblTotalValor.Font = Theme.Total;
+            this.lblTotalValor.ForeColor = Theme.AzulProfundo;
+            this.lblTotalValor.BackColor = Color.Transparent;
             this.lblTotalValor.AutoSize = false;
             this.lblTotalValor.Dock = DockStyle.Fill;
             this.lblTotalValor.Height = 42;
             this.lblTotalValor.TextAlign = ContentAlignment.MiddleRight;
 
-            this.lblPago = Ui.Etiqueta("PAGO DEL CLIENTE");
+                        this.lblPago = new Label();
+            this.lblPago.AutoSize = true;
+            this.lblPago.Text = "PAGO DEL CLIENTE";
+            this.lblPago.Font = Theme.Etiqueta;
+            this.lblPago.ForeColor = Theme.TextoSecundario;
+            this.lblPago.BackColor = Color.Transparent;
             this.lblPago.Margin = new Padding(0, 0, 0, 4);
 
             this.txtPago = new UiTextBox();
@@ -340,8 +410,18 @@ namespace PymeSoft
             this.txtPago.TextChanged += new EventHandler(this.txtPago_TextChanged);
             this.txtPago.KeyPress += new KeyPressEventHandler(this.txtPago_KeyPress);
 
-            this.lblCambio = Ui.Texto("Cambio", Theme.Cuerpo, Theme.TextoSecundario);
-            this.lblCambioValor = Ui.Texto("$0.00", Theme.CuerpoBold, Theme.ExitoTexto);
+                        this.lblCambio = new Label();
+            this.lblCambio.AutoSize = true;
+            this.lblCambio.Text = "Cambio";
+            this.lblCambio.Font = Theme.Cuerpo;
+            this.lblCambio.ForeColor = Theme.TextoSecundario;
+            this.lblCambio.BackColor = Color.Transparent;
+                        this.lblCambioValor = new Label();
+            this.lblCambioValor.AutoSize = true;
+            this.lblCambioValor.Text = "$0.00";
+            this.lblCambioValor.Font = Theme.CuerpoBold;
+            this.lblCambioValor.ForeColor = Theme.ExitoTexto;
+            this.lblCambioValor.BackColor = Color.Transparent;
             this.lblCambioValor.Dock = DockStyle.Fill;
             this.lblCambioValor.AutoSize = false;
             this.lblCambioValor.TextAlign = ContentAlignment.MiddleRight;
@@ -386,13 +466,87 @@ namespace PymeSoft
             this.btnCancelarVenta.Enabled = false;
             this.btnCancelarVenta.Click += new EventHandler(this.btnCancelarVenta_Click);
 
-            this.filaSubtotal = this.CrearFilaResumen(this.lblSubtotal, this.lblSubtotalValor);
-            this.filaIva = this.CrearFilaResumen(this.lblIvaTitulo, this.lblIvaValor);
-            this.filaTotal = this.CrearFilaResumen(this.lblTotalTitulo, this.lblTotalValor);
+            this.filaSubtotal = new TableLayoutPanel();
+            this.filaSubtotal.Dock = DockStyle.Fill;
+            this.filaSubtotal.BackColor = Color.Transparent;
+            this.filaSubtotal.ColumnCount = 2;
+            this.filaSubtotal.RowCount = 1;
+            this.filaSubtotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaSubtotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaSubtotal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaSubtotal.AutoSize = true;
+            this.filaSubtotal.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            this.filaSubtotal.MinimumSize = new Size(0, 24);
+            this.lblSubtotal.Dock = DockStyle.Fill;
+            this.lblSubtotal.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblSubtotal.AutoSize = false;
+            this.lblSubtotalValor.Dock = DockStyle.Fill;
+            this.lblSubtotalValor.TextAlign = ContentAlignment.MiddleRight;
+            this.lblSubtotalValor.AutoSize = false;
+            this.filaSubtotal.Controls.Add(this.lblSubtotal, 0, 0);
+            this.filaSubtotal.Controls.Add(this.lblSubtotalValor, 1, 0);
+
+            this.filaIva = new TableLayoutPanel();
+            this.filaIva.Dock = DockStyle.Fill;
+            this.filaIva.BackColor = Color.Transparent;
+            this.filaIva.ColumnCount = 2;
+            this.filaIva.RowCount = 1;
+            this.filaIva.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaIva.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaIva.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaIva.AutoSize = true;
+            this.filaIva.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            this.filaIva.MinimumSize = new Size(0, 24);
+            this.lblIvaTitulo.Dock = DockStyle.Fill;
+            this.lblIvaTitulo.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblIvaTitulo.AutoSize = false;
+            this.lblIvaValor.Dock = DockStyle.Fill;
+            this.lblIvaValor.TextAlign = ContentAlignment.MiddleRight;
+            this.lblIvaValor.AutoSize = false;
+            this.filaIva.Controls.Add(this.lblIvaTitulo, 0, 0);
+            this.filaIva.Controls.Add(this.lblIvaValor, 1, 0);
+
+            this.filaTotal = new TableLayoutPanel();
+            this.filaTotal.Dock = DockStyle.Fill;
+            this.filaTotal.BackColor = Color.Transparent;
+            this.filaTotal.ColumnCount = 2;
+            this.filaTotal.RowCount = 1;
+            this.filaTotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaTotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaTotal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaTotal.AutoSize = true;
+            this.filaTotal.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            this.filaTotal.MinimumSize = new Size(0, 24);
+            this.lblTotalTitulo.Dock = DockStyle.Fill;
+            this.lblTotalTitulo.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblTotalTitulo.AutoSize = false;
+            this.lblTotalValor.Dock = DockStyle.Fill;
+            this.lblTotalValor.TextAlign = ContentAlignment.MiddleRight;
+            this.lblTotalValor.AutoSize = false;
+            this.filaTotal.Controls.Add(this.lblTotalTitulo, 0, 0);
+            this.filaTotal.Controls.Add(this.lblTotalValor, 1, 0);
             this.filaTotal.AutoSize = false;
             this.filaTotal.Height = 42;
             this.filaTotal.MinimumSize = new Size(0, 42);
-            this.filaCambio = this.CrearFilaResumen(this.lblCambio, this.lblCambioValor);
+            this.filaCambio = new TableLayoutPanel();
+            this.filaCambio.Dock = DockStyle.Fill;
+            this.filaCambio.BackColor = Color.Transparent;
+            this.filaCambio.ColumnCount = 2;
+            this.filaCambio.RowCount = 1;
+            this.filaCambio.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaCambio.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            this.filaCambio.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaCambio.AutoSize = true;
+            this.filaCambio.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            this.filaCambio.MinimumSize = new Size(0, 24);
+            this.lblCambio.Dock = DockStyle.Fill;
+            this.lblCambio.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblCambio.AutoSize = false;
+            this.lblCambioValor.Dock = DockStyle.Fill;
+            this.lblCambioValor.TextAlign = ContentAlignment.MiddleRight;
+            this.lblCambioValor.AutoSize = false;
+            this.filaCambio.Controls.Add(this.lblCambio, 0, 0);
+            this.filaCambio.Controls.Add(this.lblCambioValor, 1, 0);
 
             this.summaryLayout.Controls.Add(this.lblResumenTitulo, 0, 0);
             this.summaryLayout.Controls.Add(this.filaSubtotal, 0, 2);
@@ -418,30 +572,6 @@ namespace PymeSoft
             this.FormClosing += new FormClosingEventHandler(this.frmVentas_FormClosing);
 
             this.ResumeLayout(false);
-        }
-
-        private TableLayoutPanel CrearFilaResumen(Label titulo, Label valor)
-        {
-            TableLayoutPanel fila = new TableLayoutPanel();
-            fila.Dock = DockStyle.Fill;
-            fila.BackColor = Color.Transparent;
-            fila.ColumnCount = 2;
-            fila.RowCount = 1;
-            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            fila.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            titulo.Dock = DockStyle.Fill;
-            titulo.TextAlign = ContentAlignment.MiddleLeft;
-            titulo.AutoSize = false;
-            valor.Dock = DockStyle.Fill;
-            valor.TextAlign = ContentAlignment.MiddleRight;
-            valor.AutoSize = false;
-            fila.AutoSize = true;
-            fila.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            fila.MinimumSize = new Size(0, 24);
-            fila.Controls.Add(titulo, 0, 0);
-            fila.Controls.Add(valor, 1, 0);
-            return fila;
         }
 
         private TableLayoutPanel root;

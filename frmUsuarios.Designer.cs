@@ -71,13 +71,29 @@ namespace PymeSoft
             this.formLayout.RowStyles[14] = new RowStyle(SizeType.Percent, 100F);
             this.formLayout.RowStyles[15] = new RowStyle(SizeType.Absolute, 84F);
 
-            this.lblFormTitulo = Ui.Seccion("Datos del usuario");
+            this.lblFormTitulo = new Label();
+            this.lblFormTitulo.AutoSize = true;
+            this.lblFormTitulo.Text = "Datos del usuario";
+            this.lblFormTitulo.Font = Theme.Seccion;
+            this.lblFormTitulo.ForeColor = Theme.Texto;
+            this.lblFormTitulo.BackColor = Color.Transparent;
             this.lblFormTitulo.Margin = new Padding(0);
-            this.lblFormSub = Ui.Subtitulo("Define el acceso y el rol de la persona.");
+            this.lblFormSub = new Label();
+            this.lblFormSub.AutoSize = true;
+            this.lblFormSub.Text = "Define el acceso y el rol de la persona.";
+            this.lblFormSub.Font = Theme.Cuerpo;
+            this.lblFormSub.ForeColor = Theme.TextoSecundario;
+            this.lblFormSub.BackColor = Color.Transparent;
             this.lblFormSub.Margin = new Padding(0, 4, 0, 0);
 
-            this.txtusuario = this.CrearCampo("Nombre de usuario");
-            this.txtclave = this.CrearCampo("Contraseña");
+            this.txtusuario = new UiTextBox();
+            this.txtusuario.PlaceholderText = "Nombre de usuario";
+            this.txtusuario.Dock = DockStyle.Fill;
+            this.txtusuario.Margin = new Padding(0, 0, 0, 8);
+            this.txtclave = new UiTextBox();
+            this.txtclave.PlaceholderText = "Contraseña";
+            this.txtclave.Dock = DockStyle.Fill;
+            this.txtclave.Margin = new Padding(0, 0, 0, 8);
             this.txtclave.PasswordChar = '●';
             this.txtusuario.TabIndex = 0;
             this.txtclave.TabIndex = 1;
@@ -112,9 +128,30 @@ namespace PymeSoft
             this.lblInfoTitulo.Text = "PERMISOS POR ROL";
             this.lblInfoTitulo.TextAlign = ContentAlignment.MiddleLeft;
 
-            this.lblInfoAdmin = this.CrearInfoRol("ADMINISTRADOR", "Acceso total al sistema.");
-            this.lblInfoSupervisor = this.CrearInfoRol("SUPERVISOR", "Catálogos y ventas, sin usuarios.");
-            this.lblInfoOperador = this.CrearInfoRol("OPERADOR", "Ventas y reportes.");
+            this.lblInfoAdmin = new Label();
+            this.lblInfoAdmin.AutoSize = true;
+            this.lblInfoAdmin.Text = "ADMINISTRADOR · Acceso total al sistema.";
+            this.lblInfoAdmin.Font = Theme.Pequena;
+            this.lblInfoAdmin.ForeColor = Theme.TextoSecundario;
+            this.lblInfoAdmin.BackColor = Color.Transparent;
+            this.lblInfoAdmin.Dock = DockStyle.Fill;
+            this.lblInfoAdmin.AutoSize = false;
+            this.lblInfoSupervisor = new Label();
+            this.lblInfoSupervisor.AutoSize = true;
+            this.lblInfoSupervisor.Text = "SUPERVISOR · Catálogos y ventas, sin usuarios.";
+            this.lblInfoSupervisor.Font = Theme.Pequena;
+            this.lblInfoSupervisor.ForeColor = Theme.TextoSecundario;
+            this.lblInfoSupervisor.BackColor = Color.Transparent;
+            this.lblInfoSupervisor.Dock = DockStyle.Fill;
+            this.lblInfoSupervisor.AutoSize = false;
+            this.lblInfoOperador = new Label();
+            this.lblInfoOperador.AutoSize = true;
+            this.lblInfoOperador.Text = "OPERADOR · Ventas y reportes.";
+            this.lblInfoOperador.Font = Theme.Pequena;
+            this.lblInfoOperador.ForeColor = Theme.TextoSecundario;
+            this.lblInfoOperador.BackColor = Color.Transparent;
+            this.lblInfoOperador.Dock = DockStyle.Fill;
+            this.lblInfoOperador.AutoSize = false;
 
             this.infoLayout.Controls.Add(this.lblInfoTitulo, 0, 0);
             this.infoLayout.Controls.Add(this.lblInfoAdmin, 0, 1);
@@ -143,24 +180,75 @@ namespace PymeSoft
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
-            this.btnNuevo = this.CrearBoton("Nuevo", UiButtonKind.Accent, Icons.Agregar, 3);
-            this.btnGuardar = this.CrearBoton("Guardar", UiButtonKind.Primary, Icons.Guardar, 4);
-            this.btnCancelar = this.CrearBoton("Cancelar", UiButtonKind.Outline, Icons.Cancelar, 5);
-            this.btnEditar = this.CrearBoton("Editar", UiButtonKind.Outline, Icons.Editar, 6);
-            this.btnEliminar = this.CrearBoton("Eliminar", UiButtonKind.Danger, Icons.Eliminar, 7);
+            this.btnNuevo = new UiButton();
+            this.btnNuevo.Text = "Nuevo";
+            this.btnNuevo.Kind = UiButtonKind.Accent;
+            this.btnNuevo.IconGlyph = Icons.Agregar;
+            this.btnNuevo.Dock = DockStyle.Fill;
+            this.btnNuevo.Margin = new Padding(3);
+            this.btnNuevo.TabIndex = 3;
+            this.btnGuardar = new UiButton();
+            this.btnGuardar.Text = "Guardar";
+            this.btnGuardar.Kind = UiButtonKind.Primary;
+            this.btnGuardar.IconGlyph = Icons.Guardar;
+            this.btnGuardar.Dock = DockStyle.Fill;
+            this.btnGuardar.Margin = new Padding(3);
+            this.btnGuardar.TabIndex = 4;
+            this.btnCancelar = new UiButton();
+            this.btnCancelar.Text = "Cancelar";
+            this.btnCancelar.Kind = UiButtonKind.Outline;
+            this.btnCancelar.IconGlyph = Icons.Cancelar;
+            this.btnCancelar.Dock = DockStyle.Fill;
+            this.btnCancelar.Margin = new Padding(3);
+            this.btnCancelar.TabIndex = 5;
+            this.btnEditar = new UiButton();
+            this.btnEditar.Text = "Editar";
+            this.btnEditar.Kind = UiButtonKind.Outline;
+            this.btnEditar.IconGlyph = Icons.Editar;
+            this.btnEditar.Dock = DockStyle.Fill;
+            this.btnEditar.Margin = new Padding(3);
+            this.btnEditar.TabIndex = 6;
+            this.btnEliminar = new UiButton();
+            this.btnEliminar.Text = "Eliminar";
+            this.btnEliminar.Kind = UiButtonKind.Danger;
+            this.btnEliminar.IconGlyph = Icons.Eliminar;
+            this.btnEliminar.Dock = DockStyle.Fill;
+            this.btnEliminar.Margin = new Padding(3);
+            this.btnEliminar.TabIndex = 7;
             this.acciones.Controls.Add(this.btnNuevo, 0, 0);
             this.acciones.Controls.Add(this.btnGuardar, 1, 0);
             this.acciones.Controls.Add(this.btnCancelar, 2, 0);
             this.acciones.Controls.Add(this.btnEditar, 0, 1);
             this.acciones.Controls.Add(this.btnEliminar, 1, 1);
 
+            this.lblUsuario = new Label();
+            this.lblUsuario.AutoSize = true;
+            this.lblUsuario.Text = "Usuario";
+            this.lblUsuario.Font = Theme.Etiqueta;
+            this.lblUsuario.ForeColor = Theme.TextoSecundario;
+            this.lblUsuario.BackColor = Color.Transparent;
+            this.lblUsuario.Margin = new Padding(0, 0, 0, 4);
             this.formLayout.Controls.Add(this.lblFormTitulo, 0, 0);
             this.formLayout.Controls.Add(this.lblFormSub, 0, 1);
-            this.formLayout.Controls.Add(this.CrearEtiqueta("Usuario"), 0, 3);
+            this.formLayout.Controls.Add(this.lblUsuario, 0, 3);
             this.formLayout.Controls.Add(this.txtusuario, 0, 4);
-            this.formLayout.Controls.Add(this.CrearEtiqueta("Contraseña"), 0, 6);
+            this.lblClave = new Label();
+            this.lblClave.AutoSize = true;
+            this.lblClave.Text = "Contraseña";
+            this.lblClave.Font = Theme.Etiqueta;
+            this.lblClave.ForeColor = Theme.TextoSecundario;
+            this.lblClave.BackColor = Color.Transparent;
+            this.lblClave.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblClave, 0, 6);
             this.formLayout.Controls.Add(this.txtclave, 0, 7);
-            this.formLayout.Controls.Add(this.CrearEtiqueta("Rol"), 0, 9);
+            this.lblRol = new Label();
+            this.lblRol.AutoSize = true;
+            this.lblRol.Text = "Rol";
+            this.lblRol.Font = Theme.Etiqueta;
+            this.lblRol.ForeColor = Theme.TextoSecundario;
+            this.lblRol.BackColor = Color.Transparent;
+            this.lblRol.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblRol, 0, 9);
             this.formLayout.Controls.Add(this.cbrol, 0, 10);
             this.formLayout.Controls.Add(this.infoRoles, 0, 12);
             this.formLayout.Controls.Add(this.lblError, 0, 13);
@@ -236,46 +324,6 @@ namespace PymeSoft
             this.ResumeLayout(false);
         }
 
-        private Label CrearEtiqueta(string texto)
-        {
-            Label etiqueta = Ui.Etiqueta(texto);
-            etiqueta.Margin = new Padding(0, 0, 0, 4);
-            return etiqueta;
-        }
-
-        private Label CrearInfoRol(string rol, string descripcion)
-        {
-            Label label = new Label();
-            label.Dock = DockStyle.Fill;
-            label.Font = Theme.Pequena;
-            label.ForeColor = Theme.TextoSecundario;
-            label.BackColor = Color.Transparent;
-            label.Text = rol + " · " + descripcion;
-            label.TextAlign = ContentAlignment.MiddleLeft;
-            return label;
-        }
-
-        private UiTextBox CrearCampo(string placeholder)
-        {
-            UiTextBox campo = new UiTextBox();
-            campo.PlaceholderText = placeholder;
-            campo.Dock = DockStyle.Fill;
-            campo.Margin = new Padding(0, 0, 0, 8);
-            return campo;
-        }
-
-        private UiButton CrearBoton(string texto, UiButtonKind kind, string icono, int tabIndex)
-        {
-            UiButton boton = new UiButton();
-            boton.Text = texto;
-            boton.Kind = kind;
-            boton.IconGlyph = icono;
-            boton.Dock = DockStyle.Fill;
-            boton.Margin = new Padding(3);
-            boton.TabIndex = tabIndex;
-            return boton;
-        }
-
         private TableLayoutPanel root;
         private TableLayoutPanel formLayout;
         private TableLayoutPanel gridLayout;
@@ -288,6 +336,9 @@ namespace PymeSoft
         private Label lblFormTitulo;
         private Label lblFormSub;
         private Label lblError;
+        private Label lblUsuario;
+        private Label lblClave;
+        private Label lblRol;
         private Label lblGridTitulo;
         private Label lblInfoTitulo;
         private Label lblInfoAdmin;

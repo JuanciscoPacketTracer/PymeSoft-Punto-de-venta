@@ -51,9 +51,23 @@ namespace PymeSoft
             lblEstadoConfig.ForeColor = Theme.AmarilloTexto;
         }
 
-        private void ElegirColor(string nombre)
+        private void btnPrimario_Click(object sender, EventArgs e)
         {
-            Color actual;
+            ElegirColor("Primario");
+        }
+
+        private void btnSecundario_Click(object sender, EventArgs e)
+        {
+            ElegirColor("Secundario");
+        }
+
+        private void btnAcento_Click(object sender, EventArgs e)
+        {
+            ElegirColor("Acento");
+        }
+
+        private void ElegirColor(string nombre)
+        {            Color actual;
             if (nombre == "Primario") actual = _primario;
             else if (nombre == "Secundario") actual = _secundario;
             else actual = _acento;

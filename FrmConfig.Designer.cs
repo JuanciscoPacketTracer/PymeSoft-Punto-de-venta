@@ -71,20 +71,68 @@ namespace PymeSoft
             this.conexionLayout.RowStyles[13] = new RowStyle(SizeType.Absolute, 42F);
             this.conexionLayout.RowStyles[14] = new RowStyle(SizeType.Absolute, 20F);
 
-            this.lblConexionTitulo = Ui.Seccion("Conexión MySQL");
-            this.lblConexionTitulo.Margin = new Padding(0);
-            this.lblConexionSub = Ui.Subtitulo("Datos que utiliza la aplicación para leer y guardar la información.");
-            this.lblConexionSub.Margin = new Padding(0, 4, 0, 0);
+            this.lblConexionTitulo = new Label();
+            this.lblConexionTitulo.AutoSize = true;
+            this.lblConexionTitulo.Text = "Conexión MySQL";
+            this.lblConexionTitulo.Font = Theme.Seccion;
+            this.lblConexionTitulo.ForeColor = Theme.Texto;
+            this.lblConexionTitulo.BackColor = Color.Transparent;
+            this.lblConexionSub = new Label();
+            this.lblConexionSub.AutoSize = true;
+            this.lblConexionSub.Text = "Datos que utiliza la aplicación para leer y guardar la información.";
+            this.lblConexionSub.Font = Theme.Cuerpo;
+            this.lblConexionSub.ForeColor = Theme.TextoSecundario;
+            this.lblConexionSub.BackColor = Color.Transparent;
 
-            this.txtServidor = this.CrearCampo("Servidor");
-            this.txtBaseDatos = this.CrearCampo("Base de datos");
-            this.txtUsuario = this.CrearCampo("Usuario");
-            this.txtClave = this.CrearCampo("Contraseña");
+            this.txtServidor = new UiTextBox();
+            this.txtServidor.PlaceholderText = "Servidor";
+            this.txtServidor.Dock = DockStyle.Fill;
+            this.txtServidor.ReadOnly = true;
+            this.txtServidor.Margin = new Padding(0, 0, 0, 6);
+            this.txtServidor.Height = 40;
+            this.txtBaseDatos = new UiTextBox();
+            this.txtBaseDatos.PlaceholderText = "Base de datos";
+            this.txtBaseDatos.Dock = DockStyle.Fill;
+            this.txtBaseDatos.ReadOnly = true;
+            this.txtBaseDatos.Margin = new Padding(0, 0, 0, 6);
+            this.txtBaseDatos.Height = 40;
+            this.txtUsuario = new UiTextBox();
+            this.txtUsuario.PlaceholderText = "Usuario";
+            this.txtUsuario.Dock = DockStyle.Fill;
+            this.txtUsuario.ReadOnly = true;
+            this.txtUsuario.Margin = new Padding(0, 0, 0, 6);
+            this.txtUsuario.Height = 40;
+            this.txtClave = new UiTextBox();
+            this.txtClave.PlaceholderText = "Contraseña";
+            this.txtClave.Dock = DockStyle.Fill;
+            this.txtClave.ReadOnly = true;
+            this.txtClave.Margin = new Padding(0, 0, 0, 6);
+            this.txtClave.Height = 40;
 
-            this.lblServidor = this.CrearEtiqueta("SERVIDOR");
-            this.lblBaseDatos = this.CrearEtiqueta("BASE DE DATOS");
-            this.lblUsuario = this.CrearEtiqueta("USUARIO");
-            this.lblClave = this.CrearEtiqueta("CONTRASEÑA");
+            this.lblServidor = new Label();
+            this.lblServidor.AutoSize = true;
+            this.lblServidor.Text = "SERVIDOR";
+            this.lblServidor.Font = Theme.Etiqueta;
+            this.lblServidor.ForeColor = Theme.TextoSecundario;
+            this.lblServidor.BackColor = Color.Transparent;
+            this.lblBaseDatos = new Label();
+            this.lblBaseDatos.AutoSize = true;
+            this.lblBaseDatos.Text = "BASE DE DATOS";
+            this.lblBaseDatos.Font = Theme.Etiqueta;
+            this.lblBaseDatos.ForeColor = Theme.TextoSecundario;
+            this.lblBaseDatos.BackColor = Color.Transparent;
+            this.lblUsuario = new Label();
+            this.lblUsuario.AutoSize = true;
+            this.lblUsuario.Text = "USUARIO";
+            this.lblUsuario.Font = Theme.Etiqueta;
+            this.lblUsuario.ForeColor = Theme.TextoSecundario;
+            this.lblUsuario.BackColor = Color.Transparent;
+            this.lblClave = new Label();
+            this.lblClave.AutoSize = true;
+            this.lblClave.Text = "CONTRASEÑA";
+            this.lblClave.Font = Theme.Etiqueta;
+            this.lblClave.ForeColor = Theme.TextoSecundario;
+            this.lblClave.BackColor = Color.Transparent;
 
             this.lblEstado = new Label();
             this.lblEstado.AutoSize = false;
@@ -163,12 +211,25 @@ namespace PymeSoft
             this.productoLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.productoLayout.RowStyles[15] = new RowStyle(SizeType.Percent, 100F);
 
-            this.lblProductoTitulo = Ui.Seccion("Identidad del producto");
-            this.lblProductoTitulo.Margin = new Padding(0);
-            this.lblProductoSub = Ui.Subtitulo("Nombre, icono y tres colores principales de la aplicación.");
-            this.lblProductoSub.Margin = new Padding(0, 4, 0, 0);
+            this.lblProductoTitulo = new Label();
+            this.lblProductoTitulo.AutoSize = true;
+            this.lblProductoTitulo.Text = "Identidad del producto";
+            this.lblProductoTitulo.Font = Theme.Seccion;
+            this.lblProductoTitulo.ForeColor = Theme.Texto;
+            this.lblProductoTitulo.BackColor = Color.Transparent;
+            this.lblProductoSub = new Label();
+            this.lblProductoSub.AutoSize = true;
+            this.lblProductoSub.Text = "Nombre, icono y tres colores principales de la aplicación.";
+            this.lblProductoSub.Font = Theme.Cuerpo;
+            this.lblProductoSub.ForeColor = Theme.TextoSecundario;
+            this.lblProductoSub.BackColor = Color.Transparent;
 
-            this.lblNombreProducto = this.CrearEtiqueta("NOMBRE DEL PRODUCTO");
+            this.lblNombreProducto = new Label();
+            this.lblNombreProducto.AutoSize = true;
+            this.lblNombreProducto.Text = "NOMBRE DEL PRODUCTO";
+            this.lblNombreProducto.Font = Theme.Etiqueta;
+            this.lblNombreProducto.ForeColor = Theme.TextoSecundario;
+            this.lblNombreProducto.BackColor = Color.Transparent;
             this.txtNombreProducto = new UiTextBox();
             this.txtNombreProducto.PlaceholderText = "Pymesoft";
             this.txtNombreProducto.Dock = DockStyle.Fill;
@@ -232,15 +293,147 @@ namespace PymeSoft
             this.iconoLayout.Controls.Add(this.btnQuitarIcono, 1, 1);
             this.iconoLayout.Controls.Add(this.lblIconoNota, 1, 2);
 
-            this.lblColoresTitulo = Ui.Seccion("Colores principales");
-            this.lblColoresTitulo.Margin = new Padding(0, 0, 0, 4);
+            this.lblColoresTitulo = new Label();
+            this.lblColoresTitulo.AutoSize = true;
+            this.lblColoresTitulo.Text = "Colores principales";
+            this.lblColoresTitulo.Font = Theme.Seccion;
+            this.lblColoresTitulo.ForeColor = Theme.Texto;
+            this.lblColoresTitulo.BackColor = Color.Transparent;
 
-            this.filaPrimario = this.CrearFilaColor("Primario", out this.cardPrimario,
-                out this.hexPrimario, out this.btnPrimario, 4);
-            this.filaSecundario = this.CrearFilaColor("Secundario", out this.cardSecundario,
-                out this.hexSecundario, out this.btnSecundario, 5);
-            this.filaAcento = this.CrearFilaColor("Acento", out this.cardAcento,
-                out this.hexAcento, out this.btnAcento, 6);
+            this.filaPrimario = new TableLayoutPanel();
+            this.filaPrimario.Dock = DockStyle.Fill;
+            this.filaPrimario.BackColor = Color.Transparent;
+            this.filaPrimario.ColumnCount = 4;
+            this.filaPrimario.RowCount = 1;
+            this.filaPrimario.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48F));
+            this.filaPrimario.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.filaPrimario.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+            this.filaPrimario.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 94F));
+            this.filaPrimario.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaPrimario.Margin = new Padding(0);
+            this.cardPrimario = new UiCard();
+            this.cardPrimario.Dock = DockStyle.Fill;
+            this.cardPrimario.Margin = new Padding(0, 4, 8, 4);
+            this.cardPrimario.CornerRadius = 8;
+            this.cardPrimario.DrawBorder = true;
+            this.lblColorPrimario = new Label();
+            this.lblColorPrimario.AutoSize = true;
+            this.lblColorPrimario.Text = "Primario";
+            this.lblColorPrimario.Font = Theme.Etiqueta;
+            this.lblColorPrimario.ForeColor = Theme.TextoSecundario;
+            this.lblColorPrimario.BackColor = Color.Transparent;
+            this.lblColorPrimario.Dock = DockStyle.Fill;
+            this.lblColorPrimario.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblColorPrimario.Margin = new Padding(0);
+            this.hexPrimario = new Label();
+            this.hexPrimario.AutoSize = false;
+            this.hexPrimario.Dock = DockStyle.Fill;
+            this.hexPrimario.Font = Theme.CuerpoBold;
+            this.hexPrimario.ForeColor = Theme.Texto;
+            this.hexPrimario.BackColor = Color.Transparent;
+            this.hexPrimario.TextAlign = ContentAlignment.MiddleLeft;
+            this.hexPrimario.Margin = new Padding(0);
+            this.btnPrimario = new UiButton();
+            this.btnPrimario.Kind = UiButtonKind.Outline;
+            this.btnPrimario.Text = "Elegir RGB";
+            this.btnPrimario.Dock = DockStyle.Fill;
+            this.btnPrimario.Margin = new Padding(4, 4, 0, 4);
+            this.btnPrimario.TabIndex = 4;
+            this.btnPrimario.Click += new EventHandler(this.btnPrimario_Click);
+            this.filaPrimario.Controls.Add(this.cardPrimario, 0, 0);
+            this.filaPrimario.Controls.Add(this.lblColorPrimario, 1, 0);
+            this.filaPrimario.Controls.Add(this.hexPrimario, 2, 0);
+            this.filaPrimario.Controls.Add(this.btnPrimario, 3, 0);
+
+            this.filaSecundario = new TableLayoutPanel();
+            this.filaSecundario.Dock = DockStyle.Fill;
+            this.filaSecundario.BackColor = Color.Transparent;
+            this.filaSecundario.ColumnCount = 4;
+            this.filaSecundario.RowCount = 1;
+            this.filaSecundario.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48F));
+            this.filaSecundario.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.filaSecundario.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+            this.filaSecundario.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 94F));
+            this.filaSecundario.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaSecundario.Margin = new Padding(0);
+            this.cardSecundario = new UiCard();
+            this.cardSecundario.Dock = DockStyle.Fill;
+            this.cardSecundario.Margin = new Padding(0, 4, 8, 4);
+            this.cardSecundario.CornerRadius = 8;
+            this.cardSecundario.DrawBorder = true;
+            this.lblColorSecundario = new Label();
+            this.lblColorSecundario.AutoSize = true;
+            this.lblColorSecundario.Text = "Secundario";
+            this.lblColorSecundario.Font = Theme.Etiqueta;
+            this.lblColorSecundario.ForeColor = Theme.TextoSecundario;
+            this.lblColorSecundario.BackColor = Color.Transparent;
+            this.lblColorSecundario.Dock = DockStyle.Fill;
+            this.lblColorSecundario.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblColorSecundario.Margin = new Padding(0);
+            this.hexSecundario = new Label();
+            this.hexSecundario.AutoSize = false;
+            this.hexSecundario.Dock = DockStyle.Fill;
+            this.hexSecundario.Font = Theme.CuerpoBold;
+            this.hexSecundario.ForeColor = Theme.Texto;
+            this.hexSecundario.BackColor = Color.Transparent;
+            this.hexSecundario.TextAlign = ContentAlignment.MiddleLeft;
+            this.hexSecundario.Margin = new Padding(0);
+            this.btnSecundario = new UiButton();
+            this.btnSecundario.Kind = UiButtonKind.Outline;
+            this.btnSecundario.Text = "Elegir RGB";
+            this.btnSecundario.Dock = DockStyle.Fill;
+            this.btnSecundario.Margin = new Padding(4, 4, 0, 4);
+            this.btnSecundario.TabIndex = 5;
+            this.btnSecundario.Click += new EventHandler(this.btnSecundario_Click);
+            this.filaSecundario.Controls.Add(this.cardSecundario, 0, 0);
+            this.filaSecundario.Controls.Add(this.lblColorSecundario, 1, 0);
+            this.filaSecundario.Controls.Add(this.hexSecundario, 2, 0);
+            this.filaSecundario.Controls.Add(this.btnSecundario, 3, 0);
+
+            this.filaAcento = new TableLayoutPanel();
+            this.filaAcento.Dock = DockStyle.Fill;
+            this.filaAcento.BackColor = Color.Transparent;
+            this.filaAcento.ColumnCount = 4;
+            this.filaAcento.RowCount = 1;
+            this.filaAcento.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48F));
+            this.filaAcento.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            this.filaAcento.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+            this.filaAcento.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 94F));
+            this.filaAcento.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            this.filaAcento.Margin = new Padding(0);
+            this.cardAcento = new UiCard();
+            this.cardAcento.Dock = DockStyle.Fill;
+            this.cardAcento.Margin = new Padding(0, 4, 8, 4);
+            this.cardAcento.CornerRadius = 8;
+            this.cardAcento.DrawBorder = true;
+            this.lblColorAcento = new Label();
+            this.lblColorAcento.AutoSize = true;
+            this.lblColorAcento.Text = "Acento";
+            this.lblColorAcento.Font = Theme.Etiqueta;
+            this.lblColorAcento.ForeColor = Theme.TextoSecundario;
+            this.lblColorAcento.BackColor = Color.Transparent;
+            this.lblColorAcento.Dock = DockStyle.Fill;
+            this.lblColorAcento.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblColorAcento.Margin = new Padding(0);
+            this.hexAcento = new Label();
+            this.hexAcento.AutoSize = false;
+            this.hexAcento.Dock = DockStyle.Fill;
+            this.hexAcento.Font = Theme.CuerpoBold;
+            this.hexAcento.ForeColor = Theme.Texto;
+            this.hexAcento.BackColor = Color.Transparent;
+            this.hexAcento.TextAlign = ContentAlignment.MiddleLeft;
+            this.hexAcento.Margin = new Padding(0);
+            this.btnAcento = new UiButton();
+            this.btnAcento.Kind = UiButtonKind.Outline;
+            this.btnAcento.Text = "Elegir RGB";
+            this.btnAcento.Dock = DockStyle.Fill;
+            this.btnAcento.Margin = new Padding(4, 4, 0, 4);
+            this.btnAcento.TabIndex = 6;
+            this.btnAcento.Click += new EventHandler(this.btnAcento_Click);
+            this.filaAcento.Controls.Add(this.cardAcento, 0, 0);
+            this.filaAcento.Controls.Add(this.lblColorAcento, 1, 0);
+            this.filaAcento.Controls.Add(this.hexAcento, 2, 0);
+            this.filaAcento.Controls.Add(this.btnAcento, 3, 0);
 
             this.lblEstadoConfig = new Label();
             this.lblEstadoConfig.AutoSize = false;
@@ -312,79 +505,14 @@ namespace PymeSoft
             this.ResumeLayout(false);
         }
 
-        private Label CrearEtiqueta(string texto)
-        {
-            Label etiqueta = Ui.Etiqueta(texto);
-            etiqueta.Margin = new Padding(0, 0, 0, 4);
-            return etiqueta;
-        }
-
-        private UiTextBox CrearCampo(string placeholder)
-        {
-            UiTextBox campo = new UiTextBox();
-            campo.PlaceholderText = placeholder;
-            campo.Dock = DockStyle.Fill;
-            campo.ReadOnly = true;
-            campo.Margin = new Padding(0, 0, 0, 6);
-            campo.Height = 40;
-            return campo;
-        }
-
-        private TableLayoutPanel CrearFilaColor(string nombre, out UiCard swatch,
-            out Label hex, out UiButton boton, int tabIndex)
-        {
-            TableLayoutPanel fila = new TableLayoutPanel();
-            fila.Dock = DockStyle.Fill;
-            fila.BackColor = Color.Transparent;
-            fila.ColumnCount = 4;
-            fila.RowCount = 1;
-            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 48F));
-            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
-            fila.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 94F));
-            fila.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            fila.Margin = new Padding(0);
-
-            swatch = new UiCard();
-            swatch.Dock = DockStyle.Fill;
-            swatch.Margin = new Padding(0, 4, 8, 4);
-            swatch.CornerRadius = 8;
-            swatch.DrawBorder = true;
-
-            Label etiqueta = Ui.Etiqueta(nombre);
-            etiqueta.Dock = DockStyle.Fill;
-            etiqueta.TextAlign = ContentAlignment.MiddleLeft;
-            etiqueta.Margin = new Padding(0);
-
-            hex = new Label();
-            hex.AutoSize = false;
-            hex.Dock = DockStyle.Fill;
-            hex.Font = Theme.CuerpoBold;
-            hex.ForeColor = Theme.Texto;
-            hex.BackColor = Color.Transparent;
-            hex.TextAlign = ContentAlignment.MiddleLeft;
-            hex.Margin = new Padding(0);
-
-            boton = new UiButton();
-            boton.Kind = UiButtonKind.Outline;
-            boton.Text = "Elegir RGB";
-            boton.Dock = DockStyle.Fill;
-            boton.Margin = new Padding(4, 4, 0, 4);
-            boton.TabIndex = tabIndex;
-            boton.Click += delegate { this.ElegirColor(nombre); };
-
-            fila.Controls.Add(swatch, 0, 0);
-            fila.Controls.Add(etiqueta, 1, 0);
-            fila.Controls.Add(hex, 2, 0);
-            fila.Controls.Add(boton, 3, 0);
-            return fila;
-        }
-
         private TableLayoutPanel root;
         private TableLayoutPanel conexionLayout;
         private TableLayoutPanel productoLayout;
         private TableLayoutPanel iconoLayout;
         private TableLayoutPanel filaPrimario;
+        private Label lblColorPrimario;
+        private Label lblColorSecundario;
+        private Label lblColorAcento;
         private TableLayoutPanel filaSecundario;
         private TableLayoutPanel filaAcento;
         private FlowLayoutPanel botonesLayout;

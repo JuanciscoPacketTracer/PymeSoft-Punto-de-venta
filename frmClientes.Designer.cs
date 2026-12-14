@@ -76,16 +76,36 @@ namespace PymeSoft
             this.formLayout.RowStyles[18] = new RowStyle(SizeType.Percent, 100F);
             this.formLayout.RowStyles[19] = new RowStyle(SizeType.Absolute, 92F);
 
-            this.lblFormTitulo = Ui.Seccion("Datos del cliente");
+            this.lblFormTitulo = new Label();
+            this.lblFormTitulo.AutoSize = true;
+            this.lblFormTitulo.Text = "Datos del cliente";
+            this.lblFormTitulo.Font = Theme.Seccion;
+            this.lblFormTitulo.ForeColor = Theme.Texto;
+            this.lblFormTitulo.BackColor = Color.Transparent;
             this.lblFormTitulo.Margin = new Padding(0);
-            this.lblFormSub = Ui.Subtitulo("Completa la información para guardar el registro.");
+            this.lblFormSub = new Label();
+            this.lblFormSub.AutoSize = true;
+            this.lblFormSub.Text = "Completa la información para guardar el registro.";
+            this.lblFormSub.Font = Theme.Cuerpo;
+            this.lblFormSub.ForeColor = Theme.TextoSecundario;
+            this.lblFormSub.BackColor = Color.Transparent;
             this.lblFormSub.Margin = new Padding(0, 4, 0, 0);
 
-            this.txtrfc = this.CrearCampo("RFC");
-            this.txtnombre = this.CrearCampo("Nombre completo");
-            this.txtdireccion = this.CrearCampo("Dirección");
-            this.txttelefono = this.CrearCampo("Teléfono");
-            this.txtemail = this.CrearCampo("Correo electrónico");
+                        this.txtrfc = new UiTextBox();
+            this.txtrfc.PlaceholderText = "RFC";
+            this.txtrfc.Dock = DockStyle.Fill;
+                        this.txtnombre = new UiTextBox();
+            this.txtnombre.PlaceholderText = "Nombre completo";
+            this.txtnombre.Dock = DockStyle.Fill;
+                        this.txtdireccion = new UiTextBox();
+            this.txtdireccion.PlaceholderText = "Dirección";
+            this.txtdireccion.Dock = DockStyle.Fill;
+                        this.txttelefono = new UiTextBox();
+            this.txttelefono.PlaceholderText = "Teléfono";
+            this.txttelefono.Dock = DockStyle.Fill;
+                        this.txtemail = new UiTextBox();
+            this.txtemail.PlaceholderText = "Correo electrónico";
+            this.txtemail.Dock = DockStyle.Fill;
             this.txtrfc.TabIndex = 0;
             this.txtnombre.TabIndex = 1;
             this.txtdireccion.TabIndex = 2;
@@ -114,11 +134,41 @@ namespace PymeSoft
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             this.acciones.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
-            this.btnNuevo = this.CrearBoton("Nuevo", UiButtonKind.Accent, Icons.Agregar, 5);
-            this.btnGuardar = this.CrearBoton("Guardar", UiButtonKind.Primary, Icons.Guardar, 6);
-            this.btnCancelar = this.CrearBoton("Cancelar", UiButtonKind.Outline, Icons.Cancelar, 7);
-            this.btnEditar = this.CrearBoton("Editar", UiButtonKind.Outline, Icons.Editar, 8);
-            this.btnEliminar = this.CrearBoton("Eliminar", UiButtonKind.Danger, Icons.Eliminar, 9);
+            this.btnNuevo = new UiButton();
+            this.btnNuevo.Text = "Nuevo";
+            this.btnNuevo.Kind = UiButtonKind.Accent;
+            this.btnNuevo.IconGlyph = Icons.Agregar;
+            this.btnNuevo.Dock = DockStyle.Fill;
+            this.btnNuevo.Margin = new Padding(3);
+            this.btnNuevo.TabIndex = 5;
+            this.btnGuardar = new UiButton();
+            this.btnGuardar.Text = "Guardar";
+            this.btnGuardar.Kind = UiButtonKind.Primary;
+            this.btnGuardar.IconGlyph = Icons.Guardar;
+            this.btnGuardar.Dock = DockStyle.Fill;
+            this.btnGuardar.Margin = new Padding(3);
+            this.btnGuardar.TabIndex = 6;
+            this.btnCancelar = new UiButton();
+            this.btnCancelar.Text = "Cancelar";
+            this.btnCancelar.Kind = UiButtonKind.Outline;
+            this.btnCancelar.IconGlyph = Icons.Cancelar;
+            this.btnCancelar.Dock = DockStyle.Fill;
+            this.btnCancelar.Margin = new Padding(3);
+            this.btnCancelar.TabIndex = 7;
+            this.btnEditar = new UiButton();
+            this.btnEditar.Text = "Editar";
+            this.btnEditar.Kind = UiButtonKind.Outline;
+            this.btnEditar.IconGlyph = Icons.Editar;
+            this.btnEditar.Dock = DockStyle.Fill;
+            this.btnEditar.Margin = new Padding(3);
+            this.btnEditar.TabIndex = 8;
+            this.btnEliminar = new UiButton();
+            this.btnEliminar.Text = "Eliminar";
+            this.btnEliminar.Kind = UiButtonKind.Danger;
+            this.btnEliminar.IconGlyph = Icons.Eliminar;
+            this.btnEliminar.Dock = DockStyle.Fill;
+            this.btnEliminar.Margin = new Padding(3);
+            this.btnEliminar.TabIndex = 9;
 
             this.acciones.Controls.Add(this.btnNuevo, 0, 0);
             this.acciones.Controls.Add(this.btnGuardar, 1, 0);
@@ -128,11 +178,54 @@ namespace PymeSoft
 
             this.formLayout.Controls.Add(this.lblFormTitulo, 0, 0);
             this.formLayout.Controls.Add(this.lblFormSub, 0, 1);
-            this.AgregarCampo(this.formLayout, "RFC", this.txtrfc, 3, 4);
-            this.AgregarCampo(this.formLayout, "Nombre completo", this.txtnombre, 6, 7);
-            this.AgregarCampo(this.formLayout, "Dirección", this.txtdireccion, 9, 10);
-            this.AgregarCampo(this.formLayout, "Teléfono", this.txttelefono, 12, 13);
-            this.formLayout.Controls.Add(this.CrearEtiqueta("Correo electrónico"), 0, 15);
+            this.lblRfc = new Label();
+            this.lblRfc.AutoSize = true;
+            this.lblRfc.Text = "RFC";
+            this.lblRfc.Font = Theme.Etiqueta;
+            this.lblRfc.ForeColor = Theme.TextoSecundario;
+            this.lblRfc.BackColor = Color.Transparent;
+            this.lblRfc.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblRfc, 0, 3);
+            this.txtrfc.Margin = new Padding(0, 0, 0, 8);
+            this.formLayout.Controls.Add(this.txtrfc, 0, 4);
+            this.lblNombre = new Label();
+            this.lblNombre.AutoSize = true;
+            this.lblNombre.Text = "Nombre completo";
+            this.lblNombre.Font = Theme.Etiqueta;
+            this.lblNombre.ForeColor = Theme.TextoSecundario;
+            this.lblNombre.BackColor = Color.Transparent;
+            this.lblNombre.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblNombre, 0, 6);
+            this.txtnombre.Margin = new Padding(0, 0, 0, 8);
+            this.formLayout.Controls.Add(this.txtnombre, 0, 7);
+            this.lblDireccion = new Label();
+            this.lblDireccion.AutoSize = true;
+            this.lblDireccion.Text = "Dirección";
+            this.lblDireccion.Font = Theme.Etiqueta;
+            this.lblDireccion.ForeColor = Theme.TextoSecundario;
+            this.lblDireccion.BackColor = Color.Transparent;
+            this.lblDireccion.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblDireccion, 0, 9);
+            this.txtdireccion.Margin = new Padding(0, 0, 0, 8);
+            this.formLayout.Controls.Add(this.txtdireccion, 0, 10);
+            this.lblTelefono = new Label();
+            this.lblTelefono.AutoSize = true;
+            this.lblTelefono.Text = "Teléfono";
+            this.lblTelefono.Font = Theme.Etiqueta;
+            this.lblTelefono.ForeColor = Theme.TextoSecundario;
+            this.lblTelefono.BackColor = Color.Transparent;
+            this.lblTelefono.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblTelefono, 0, 12);
+            this.txttelefono.Margin = new Padding(0, 0, 0, 8);
+            this.formLayout.Controls.Add(this.txttelefono, 0, 13);
+            this.lblEmail = new Label();
+            this.lblEmail.AutoSize = true;
+            this.lblEmail.Text = "Correo electrónico";
+            this.lblEmail.Font = Theme.Etiqueta;
+            this.lblEmail.ForeColor = Theme.TextoSecundario;
+            this.lblEmail.BackColor = Color.Transparent;
+            this.lblEmail.Margin = new Padding(0, 0, 0, 4);
+            this.formLayout.Controls.Add(this.lblEmail, 0, 15);
             this.txtemail.Margin = new Padding(0, 0, 0, 8);
             this.formLayout.Controls.Add(this.txtemail, 0, 16);
             this.formLayout.Controls.Add(this.lblError, 0, 17);
@@ -210,41 +303,6 @@ namespace PymeSoft
             this.ResumeLayout(false);
         }
 
-        private Label CrearEtiqueta(string texto)
-        {
-            Label etiqueta = Ui.Etiqueta(texto);
-            etiqueta.Margin = new Padding(0, 0, 0, 4);
-            return etiqueta;
-        }
-
-        private void AgregarCampo(TableLayoutPanel layout, string etiqueta, Control campo, int filaEtiqueta, int filaCampo)
-        {
-            layout.Controls.Add(this.CrearEtiqueta(etiqueta), 0, filaEtiqueta);
-            campo.Dock = DockStyle.Fill;
-            campo.Margin = new Padding(0, 0, 0, 8);
-            layout.Controls.Add(campo, 0, filaCampo);
-        }
-
-        private UiTextBox CrearCampo(string placeholder)
-        {
-            UiTextBox campo = new UiTextBox();
-            campo.PlaceholderText = placeholder;
-            campo.Dock = DockStyle.Fill;
-            return campo;
-        }
-
-        private UiButton CrearBoton(string texto, UiButtonKind kind, string icono, int tabIndex)
-        {
-            UiButton boton = new UiButton();
-            boton.Text = texto;
-            boton.Kind = kind;
-            boton.IconGlyph = icono;
-            boton.Dock = DockStyle.Fill;
-            boton.Margin = new Padding(3);
-            boton.TabIndex = tabIndex;
-            return boton;
-        }
-
         private TableLayoutPanel root;
         private TableLayoutPanel formLayout;
         private TableLayoutPanel gridLayout;
@@ -255,6 +313,11 @@ namespace PymeSoft
         private Label lblFormTitulo;
         private Label lblFormSub;
         private Label lblError;
+        private Label lblRfc;
+        private Label lblNombre;
+        private Label lblDireccion;
+        private Label lblTelefono;
+        private Label lblEmail;
         private Label lblGridTitulo;
         private UiTextBox txtrfc;
         private UiTextBox txtnombre;

@@ -55,9 +55,19 @@ namespace PymeSoft
             this.filtrosLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             this.filtrosLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
 
-            this.lblBuscar = Ui.Etiqueta("BUSCAR");
+                        this.lblBuscar = new Label();
+            this.lblBuscar.AutoSize = true;
+            this.lblBuscar.Text = "BUSCAR";
+            this.lblBuscar.Font = Theme.Etiqueta;
+            this.lblBuscar.ForeColor = Theme.TextoSecundario;
+            this.lblBuscar.BackColor = Color.Transparent;
             this.lblBuscar.Margin = new Padding(0, 0, 10, 4);
-            this.lblProveedor = Ui.Etiqueta("PROVEEDOR");
+                        this.lblProveedor = new Label();
+            this.lblProveedor.AutoSize = true;
+            this.lblProveedor.Text = "PROVEEDOR";
+            this.lblProveedor.Font = Theme.Etiqueta;
+            this.lblProveedor.ForeColor = Theme.TextoSecundario;
+            this.lblProveedor.BackColor = Color.Transparent;
             this.lblProveedor.Margin = new Padding(0, 0, 10, 4);
 
             this.txtBuscar = new UiTextBox();
